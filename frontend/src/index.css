@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light theme colors (default) */
+  :root {
+    /* Surface colors */
+    --color-surface-50: #F7F9FC;
+    --color-surface-100: #FFFFFF;
+    --color-surface-200: #F1F5F9;
+    --color-surface-300: #E2E8F0;
+    --color-surface-400: #CBD5E1;
+
+    /* Text colors */
+    --color-text-primary: #1E293B;
+    --color-text-secondary: #475569;
+    --color-text-muted: #94A3B8;
+
+    /* Border colors */
+    --color-border: #CBD5E1;
+  }
+
+  /* Dark theme colors */
+  html.dark {
+    /* Surface colors - dark grey/navy */
+    --color-surface-50: #0F172A;
+    --color-surface-100: #1E293B;
+    --color-surface-200: #334155;
+    --color-surface-300: #475569;
+    --color-surface-400: #64748B;
+
+    /* Text colors */
+    --color-text-primary: #F1F5F9;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
+
+    /* Border colors */
+    --color-border: #334155;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-surface-50 text-text-primary;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+}
+
+@keyframes subtleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .page-enter {
+    animation: subtleFadeIn 180ms ease-out;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-500;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface-100 text-text-primary hover:bg-surface-200 focus:ring-secondary-500 border border-surface-300;
+  }
+
+  .btn-danger {
+    @apply btn bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-text-secondary hover:bg-surface-200 focus:ring-surface-300;
+  }
+
+  .card {
+    @apply bg-surface-100 rounded-lg shadow-card border border-surface-300 p-5;
+  }
+
+  .card:hover {
+    @apply border-surface-400;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-surface-300 bg-surface-100 px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors duration-150;
+  }
+
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-text-secondary mb-1.5;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium border;
+  }
+
+  .badge-low {
+    @apply badge bg-success-50 text-success-700 border-success-200;
+  }
+
+  .badge-medium {
+    @apply badge bg-warning-50 text-warning-700 border-warning-200;
+  }
+
+  .badge-high {
+    @apply badge bg-danger-50 text-danger-700 border-danger-200;
+  }
+
+  .badge-critical {
+    @apply badge bg-danger-600 text-white border-danger-700;
+  }
+
+  .badge-warmup {
+    @apply badge bg-secondary-50 text-secondary-700 border-secondary-200;
+  }
+
+  .badge-normal {
+    @apply badge bg-success-50 text-success-700 border-success-200;
+  }
+
+  .badge-ddos {
+    @apply badge bg-danger-50 text-danger-700 border-danger-200;
+  }
+
+  .badge-portscan {
+    @apply badge bg-warning-50 text-warning-700 border-warning-200;
+  }
+
+  .badge-anomaly {
+    @apply badge bg-secondary-50 text-secondary-700 border-secondary-200;
+  }
+
+  .badge-secondary {
+    @apply badge bg-secondary-50 text-secondary-700 border-secondary-200;
+  }
+
+  .badge-warning {
+    @apply badge bg-warning-50 text-warning-700 border-warning-200;
+  }
+
+  .badge-success {
+    @apply badge bg-success-50 text-success-700 border-success-200;
+  }
+
+  .badge-muted {
+    @apply badge bg-surface-200 text-text-secondary border-surface-300;
+  }
+
+  .stat-card {
+    @apply card p-5;
+  }
+
+  .table-container {
+    @apply overflow-x-auto;
+  }
+
+  .table {
+    @apply w-full text-sm;
+  }
+
+  .table th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-text-muted uppercase tracking-wider bg-surface-50 border-b border-surface-200;
+  }
+
+  .table td {
+    @apply px-4 py-3 text-text-secondary border-b border-surface-200;
+  }
+
+  .table tbody tr {
+    @apply hover:bg-surface-50 transition-colors duration-150;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-text-secondary hover:bg-surface-200 hover:text-text-primary transition-colors duration-150;
+  }
+
+  .sidebar-link-active {
+    @apply bg-primary-50 text-primary-700 border-l-4 border-primary-700 rounded-l-none;
+  }
+
+  /* Dark theme overrides for cards */
+  html.dark .card {
+    @apply bg-surface-100 border-surface-300;
+  }
+
+  html.dark .input {
+    @apply bg-surface-100 border-surface-300 text-text-primary;
+  }
+
+  html.dark .table th {
+    @apply bg-surface-100 border-surface-300 text-text-secondary;
+  }
+
+  html.dark .table td {
+    @apply border-surface-300;
+  }
+
+  html.dark .table tbody tr {
+    @apply hover:bg-surface-200;
+  }
+
+  /* Badge surface variants for dark theme */
+  html.dark .badge-muted {
+    @apply bg-surface-200 text-text-secondary border-surface-300;
+  }
+
+  /* Button surface variants for dark theme */
+  html.dark .btn-secondary {
+    @apply bg-surface-100 text-text-primary hover:bg-surface-200 border-surface-300;
+  }
+
+  /* Sidebar dark theme styles */
+  html.dark .sidebar-link {
+    @apply text-text-secondary hover:bg-surface-200 hover:text-text-primary;
+  }
+
+  html.dark .sidebar-link-active {
+    @apply bg-primary-900/40 text-primary-300 border-l-4 border-primary-300;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

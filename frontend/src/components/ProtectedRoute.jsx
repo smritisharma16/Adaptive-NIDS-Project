@@ -1,0 +1,19 @@
+import React from 'react'
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
+export function ProtectedRoute({ children, allowedRoles }) {
+  const { isAuthenticated, user } = useAuth()
+
+  // If not authenticated, redirect to login
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
+  }
+
+  // If role-based access is required and user doesn't have the required role
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/overview" replace />
+  }
+
+  return children
+}
