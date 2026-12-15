@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
 import { Home, ArrowLeft, AlertTriangle } from 'lucide-react'
 
 export default function NotFound() {
-  const { theme } = useTheme()
   return (
     <div className="min-h-[65vh] flex items-center justify-center px-4">
       <div className="text-center max-w-md card p-8">

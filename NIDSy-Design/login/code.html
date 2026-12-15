@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — SentinelNet IDS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-accent': '#14B8A6',
+        'teal-soft': '#CCFBF1',
+        'turquoise': '#06B6D4',
+        'electric-blue': '#2563EB',
+        'sky-accent': '#0EA5E9',
+        'emerald-vivid': '#10B981',
+        'sea-green': '#14B8A6',
+        'amber-vivid': '#F59E0B',
+        'amber-warning': '#D97706',
+        'coral-red': '#F43F5E',
+        'red-critical': '#E11D48',
+        'green-healthy': '#059669',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBEAFE',
+        'light-on-secondary-container': '#1E3A8A',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E0F2FE',
+        'light-on-info-container': '#0C4A6E',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#1E293B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E293B',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-tint-teal': '#F0FDFA',
+        'light-tint-blue': '#EFF6FF',
+        'light-tint-emerald': '#ECFDF5',
+        'light-tint-amber': '#FFFBEB',
+        'light-tint-coral': '#FFF1F2',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#78350F',
+        'light-error': '#BE123C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE4E6',
+        'light-on-error-container': '#881337',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#042F2E',
+        'dark-primary-container': '#115E59',
+        'dark-on-primary-container': '#CCFBF1',
+        'dark-secondary': '#60A5FA',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#1E3A8A',
+        'dark-on-secondary-container': '#DBEAFE',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#082F49',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#E0F2FE',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-surface-container-low': '#162032',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#334155',
+        'dark-tint-teal': '#0F2928',
+        'dark-tint-blue': '#132238',
+        'dark-tint-emerald': '#0F2920',
+        'dark-tint-amber': '#2B2012',
+        'dark-tint-coral': '#2D141C',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-success': '#34D399',
+        'dark-on-success': '#022C22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-error': '#FB7185',
+        'dark-on-error': '#4C0519',
+        'dark-error-container': '#881337',
+        'dark-on-error-container': '#FFE4E6',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col justify-between p-gutter-lg bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Top Bar with Theme Toggle -->
+    <header class="w-full max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_lock</span>
+        </div>
+        <span class="font-headline text-label-lg text-light-on-surface dark:text-dark-on-surface font-semibold">SentinelNet IDS</span>
+      </div>
+
+      <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+        <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="w-full max-w-md mx-auto my-auto py-gutter-xl">
+      <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant border-t-2 border-t-light-primary rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+
+        <header class="flex flex-col gap-gutter-xs text-center">
+          <div class="mx-auto w-11 h-11 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary flex items-center justify-center mb-gutter-xs">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">security</span>
+          </div>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Operator Sign In</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cloud-Based Adaptive Network Intrusion Detection System</p>
+        </header>
+
+        <!-- Authentication Feedback Banner -->
+        <div id="auth-feedback" hidden role="alert" class="p-gutter-sm rounded border border-coral-red/40 bg-light-tint-coral dark:bg-dark-tint-coral text-light-error dark:text-dark-error flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+          <span id="auth-feedback-text" class="font-body text-body-sm">Invalid credentials. Please verify your operator email and password.</span>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-gutter-md">
+          <div>
+            <label for="email" class="block font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Operator Email</label>
+            <input id="email" type="email" required value="elena.rostova@soc.edu" placeholder="operator@soc.edu" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-sm py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="password" class="block font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Password</label>
+            <div class="relative">
+              <input id="password" type="password" required value="••••••••••••" placeholder="Enter your password" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface pl-gutter-sm pr-10 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-light-primary">
+              <button id="toggle-password" type="button" aria-label="Show password" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <span id="pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-opacity duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In to SOC Console</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-outline dark:text-dark-outline">
+          <span>C++14 Statistical Core</span>
+          <span>TLS 1.3 Protected</span>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="w-full max-w-5xl mx-auto text-center font-body text-label-sm text-light-outline dark:text-dark-outline">
+      SentinelNet IDS · Academic Cybersecurity Observability Platform
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      var togglePw = document.getElementById('toggle-password');
+      var pwInput = document.getElementById('password');
+      var pwIcon = document.getElementById('pw-icon');
+      var loginForm = document.getElementById('login-form');
+      var authFeedback = document.getElementById('auth-feedback');
+      var authText = document.getElementById('auth-feedback-text');
+
+      if (themeBtn && themeIcon) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+      if (togglePw && pwInput && pwIcon) {
+        togglePw.addEventListener('click', function () {
+          var isPw = pwInput.type === 'password';
+          pwInput.type = isPw ? 'text' : 'password';
+          pwIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+          togglePw.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+        });
+      }
+      if (loginForm && authFeedback && authText) {
+        loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          authFeedback.removeAttribute('hidden');
+          authText.textContent = 'Authenticated as Elena Rostova (SOC Analyst). Redirecting to Overview...';
+          authFeedback.className = 'p-gutter-sm rounded border border-emerald-vivid/40 bg-light-tint-emerald dark:bg-dark-tint-emerald text-light-success dark:text-dark-success flex items-center gap-gutter-sm';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

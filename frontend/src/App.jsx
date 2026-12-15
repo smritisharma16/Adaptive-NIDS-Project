@@ -1,5 +1,6 @@
 import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import Overview from './pages/Overview'
@@ -11,11 +12,17 @@ import DetectionEngine from './pages/DetectionEngine'
 import Configuration from './pages/Configuration'
 import NotFound from './pages/NotFound'
 
+function AuthAwareRedirect() {
+  const { isAuthenticated } = useAuth()
+  // Redirect to overview only when authenticated
+  return isAuthenticated ? <Navigate to="/overview" replace /> : null
+}
+
 function App() {
   return (
     <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Navigate to="/overview" replace />} />
+          <Route index element={<AuthAwareRedirect />} />
           <Route
             path="overview"
             element={

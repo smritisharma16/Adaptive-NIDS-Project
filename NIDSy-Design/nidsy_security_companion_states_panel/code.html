@@ -1,0 +1,855 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIDSy — Animated Interactive Cybersecurity Officer Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-accent': '#14B8A6',
+        'teal-soft': '#CCFBF1',
+        'turquoise': '#06B6D4',
+        'electric-blue': '#2563EB',
+        'sky-accent': '#0EA5E9',
+        'emerald-vivid': '#10B981',
+        'sea-green': '#14B8A6',
+        'amber-vivid': '#F59E0B',
+        'amber-warning': '#D97706',
+        'coral-red': '#F43F5E',
+        'red-critical': '#E11D48',
+        'green-healthy': '#059669',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBEAFE',
+        'light-on-secondary-container': '#1E3A8A',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E0F2FE',
+        'light-on-info-container': '#0C4A6E',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#1E293B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E293B',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-tint-teal': '#F0FDFA',
+        'light-tint-blue': '#EFF6FF',
+        'light-tint-emerald': '#ECFDF5',
+        'light-tint-amber': '#FFFBEB',
+        'light-tint-coral': '#FFF1F2',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#78350F',
+        'light-error': '#BE123C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE4E6',
+        'light-on-error-container': '#881337',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#042F2E',
+        'dark-primary-container': '#115E59',
+        'dark-on-primary-container': '#CCFBF1',
+        'dark-secondary': '#60A5FA',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#1E3A8A',
+        'dark-on-secondary-container': '#DBEAFE',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#082F49',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#E0F2FE',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-surface-container-low': '#162032',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#334155',
+        'dark-tint-teal': '#0F2928',
+        'dark-tint-blue': '#132238',
+        'dark-tint-emerald': '#0F2920',
+        'dark-tint-amber': '#2B2012',
+        'dark-tint-coral': '#2D141C',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-success': '#34D399',
+        'dark-on-success': '#022C22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-error': '#FB7185',
+        'dark-on-error': '#4C0519',
+        'dark-error-container': '#881337',
+        'dark-on-error-container': '#FFE4E6',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>/* NIDSy Animated Cybersecurity Officer — State & Keyframe Animations */
+
+@keyframes nidsy-breathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-1.5px) scaleY(1.012); }
+}
+
+@keyframes nidsy-blink {
+  0%, 46%, 50%, 94%, 100% { transform: scaleY(1); }
+  48%, 96% { transform: scaleY(0.1); }
+}
+
+@keyframes nidsy-head-look {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes nidsy-wave-right {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(-28deg); }
+  82% { transform: rotate(-10deg); }
+  88% { transform: rotate(-28deg); }
+  94% { transform: rotate(-10deg); }
+}
+
+@keyframes nidsy-jump-happy {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  30% { transform: translateY(-8px) scale(1.03); }
+  55% { transform: translateY(0px) scale(0.98); }
+  75% { transform: translateY(-5px) scale(1.02); }
+}
+
+@keyframes nidsy-wave-both-left {
+  0%, 100% { transform: rotate(15deg); }
+  50% { transform: rotate(42deg); }
+}
+
+@keyframes nidsy-wave-both-right {
+  0%, 100% { transform: rotate(-15deg); }
+  50% { transform: rotate(-42deg); }
+}
+
+@keyframes nidsy-think-tilt {
+  0%, 100% { transform: rotate(-4deg) translateY(0px); }
+  50% { transform: rotate(-7deg) translateY(-1px); }
+}
+
+@keyframes nidsy-warn-bob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-2deg); }
+}
+
+@keyframes nidsy-point-left {
+  0%, 100% { transform: rotate(28deg) translateX(0px); }
+  50% { transform: rotate(36deg) translateX(-2px); }
+}
+
+@keyframes nidsy-critical-jump {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  20% { transform: translateY(-11px) scale(1.05); }
+  40% { transform: translateY(0px) scale(0.96); }
+  60% { transform: translateY(-9px) scale(1.04); }
+  80% { transform: translateY(0px) scale(0.98); }
+}
+
+@keyframes nidsy-critical-arms-left {
+  0%, 100% { transform: rotate(52deg); }
+  50% { transform: rotate(68deg); }
+}
+
+@keyframes nidsy-critical-arms-right {
+  0%, 100% { transform: rotate(-52deg); }
+  50% { transform: rotate(-68deg); }
+}
+
+@keyframes nidsy-investigate-scan {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  50% { transform: translate(-2px, -2px) rotate(-8deg); }
+}
+
+@keyframes nidsy-typing-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0px); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.nidsy-svg {
+  overflow: visible;
+}
+
+.nidsy-body-group {
+  transform-origin: 60px 108px;
+}
+
+.nidsy-head-group {
+  transform-origin: 60px 62px;
+}
+
+.nidsy-eyes-blink {
+  transform-origin: 60px 48px;
+}
+
+.nidsy-arm-left {
+  transform-origin: 41px 74px;
+}
+
+.nidsy-arm-right {
+  transform-origin: 79px 74px;
+}
+
+.nidsy-prop-magnifier {
+  transform-origin: 30px 68px;
+}
+
+/* Default visibility of expression layers */
+.nidsy-layer {
+  display: none;
+}
+
+/* IDLE */
+[data-nidsy-state="idle"] .nidsy-body-group {
+  animation: nidsy-breathe 3.4s ease-in-out infinite;
+}
+[data-nidsy-state="idle"] .nidsy-head-group {
+  animation: nidsy-head-look 6s ease-in-out infinite;
+}
+[data-nidsy-state="idle"] .nidsy-eyes-blink {
+  animation: nidsy-blink 4.6s ease-in-out infinite;
+}
+[data-nidsy-state="idle"] .nidsy-arm-right {
+  animation: nidsy-wave-right 7s ease-in-out infinite;
+}
+[data-nidsy-state="idle"] .nidsy-eyes-normal,
+[data-nidsy-state="idle"] .nidsy-brows-normal,
+[data-nidsy-state="idle"] .nidsy-mouth-smile {
+  display: inline;
+}
+
+/* HAPPY */
+[data-nidsy-state="happy"] .nidsy-body-group {
+  animation: nidsy-jump-happy 1.3s ease-in-out infinite;
+}
+[data-nidsy-state="happy"] .nidsy-arm-left {
+  animation: nidsy-wave-both-left 0.7s ease-in-out infinite;
+}
+[data-nidsy-state="happy"] .nidsy-arm-right {
+  animation: nidsy-wave-both-right 0.7s ease-in-out infinite;
+}
+[data-nidsy-state="happy"] .nidsy-eyes-happy,
+[data-nidsy-state="happy"] .nidsy-brows-normal,
+[data-nidsy-state="happy"] .nidsy-mouth-big-smile {
+  display: inline;
+}
+
+/* THINKING */
+[data-nidsy-state="thinking"] .nidsy-body-group {
+  animation: nidsy-breathe 3s ease-in-out infinite;
+}
+[data-nidsy-state="thinking"] .nidsy-head-group {
+  animation: nidsy-think-tilt 2.6s ease-in-out infinite;
+}
+[data-nidsy-state="thinking"] .nidsy-eyes-blink {
+  animation: nidsy-blink 3.8s ease-in-out infinite;
+}
+[data-nidsy-state="thinking"] .nidsy-arm-right {
+  transform: rotate(-48deg) translate(-4px, -6px);
+}
+[data-nidsy-state="thinking"] .nidsy-eyes-up,
+[data-nidsy-state="thinking"] .nidsy-brows-normal,
+[data-nidsy-state="thinking"] .nidsy-mouth-think {
+  display: inline;
+}
+
+/* WARNING */
+[data-nidsy-state="warning"] .nidsy-body-group {
+  animation: nidsy-warn-bob 1.8s ease-in-out infinite;
+}
+[data-nidsy-state="warning"] .nidsy-arm-left {
+  animation: nidsy-point-left 1.4s ease-in-out infinite;
+}
+[data-nidsy-state="warning"] .nidsy-eyes-normal,
+[data-nidsy-state="warning"] .nidsy-brows-worried,
+[data-nidsy-state="warning"] .nidsy-mouth-worried {
+  display: inline;
+}
+
+/* CRITICAL ALARM */
+[data-nidsy-state="critical"] .nidsy-body-group {
+  animation: nidsy-critical-jump 0.9s ease-in-out infinite;
+}
+[data-nidsy-state="critical"] .nidsy-arm-left {
+  animation: nidsy-critical-arms-left 0.55s ease-in-out infinite;
+}
+[data-nidsy-state="critical"] .nidsy-arm-right {
+  animation: nidsy-critical-arms-right 0.55s ease-in-out infinite;
+}
+[data-nidsy-state="critical"] .nidsy-eyes-wide,
+[data-nidsy-state="critical"] .nidsy-brows-worried,
+[data-nidsy-state="critical"] .nidsy-mouth-scream,
+[data-nidsy-state="critical"] .nidsy-prop-alarm {
+  display: inline;
+}
+
+/* INVESTIGATING */
+[data-nidsy-state="investigating"] .nidsy-body-group {
+  animation: nidsy-breathe 2.8s ease-in-out infinite;
+}
+[data-nidsy-state="investigating"] .nidsy-arm-left {
+  animation: nidsy-investigate-scan 1.8s ease-in-out infinite;
+}
+[data-nidsy-state="investigating"] .nidsy-eyes-serious,
+[data-nidsy-state="investigating"] .nidsy-brows-serious,
+[data-nidsy-state="investigating"] .nidsy-mouth-serious,
+[data-nidsy-state="investigating"] .nidsy-prop-magnifier {
+  display: inline;
+}
+
+/* SUCCESS */
+[data-nidsy-state="success"] .nidsy-body-group {
+  animation: nidsy-jump-happy 1.4s ease-in-out infinite;
+}
+[data-nidsy-state="success"] .nidsy-arm-right {
+  transform: rotate(-42deg) translateY(-3px);
+}
+[data-nidsy-state="success"] .nidsy-eyes-happy,
+[data-nidsy-state="success"] .nidsy-brows-normal,
+[data-nidsy-state="success"] .nidsy-mouth-big-smile,
+[data-nidsy-state="success"] .nidsy-prop-thumbsup {
+  display: inline;
+}
+
+/* Typing indicator dots */
+.nidsy-typing-dot {
+  animation: nidsy-typing-dot 1.2s ease-in-out infinite;
+}
+.nidsy-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.nidsy-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Reduced motion support (OS preference or user toggle) */
+@media (prefers-reduced-motion: reduce) {
+  .nidsy-body-group,
+  .nidsy-head-group,
+  .nidsy-eyes-blink,
+  .nidsy-arm-left,
+  .nidsy-arm-right,
+  .nidsy-prop-magnifier,
+  .nidsy-typing-dot {
+    animation: none !important;
+  }
+}
+
+.nidsy-reduced-motion .nidsy-body-group,
+.nidsy-reduced-motion .nidsy-head-group,
+.nidsy-reduced-motion .nidsy-eyes-blink,
+.nidsy-reduced-motion .nidsy-arm-left,
+.nidsy-reduced-motion .nidsy-arm-right,
+.nidsy-reduced-motion .nidsy-prop-magnifier,
+.nidsy-reduced-motion .nidsy-typing-dot {
+  animation: none !important;
+}
+</style>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased p-gutter-lg">
+  <div class="max-w-[1140px] mx-auto flex flex-col gap-gutter-lg">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="inline-flex items-center gap-gutter-sm">
+          <span class="px-gutter-sm py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-sm uppercase">SentinelNet IDS</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Animated Character &amp; Assistant Spec</span>
+        </div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface">NIDSy — Animated Cybersecurity Officer</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Seven expressive animated emotional states, real-event reactions, and an interactive SOC conversation panel.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button id="showcase-motion-btn" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-md text-light-on-surface-variant hover:border-light-primary">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">motion_photos_on</span>
+          <span id="showcase-motion-label">Animations: Active</span>
+        </button>
+        <span class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">volume_off</span>
+          <span>Audio: Off by default</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- 7 Animated Emotional States & Poses Grid -->
+    <section aria-label="NIDSy Animated Emotional States" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md" id="states-grid">
+      <!-- Populated cleanly via template JS so all 7 share identical chibi proportions -->
+    </section>
+
+    <!-- Real Event Reaction Triggers -->
+    <section class="bg-light-surface border border-light-outline-variant rounded-md shadow-sm p-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-xs">
+        <div>
+          <h2 class="font-headline text-headline-sm text-light-on-surface">Real Application Event Reactions</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Trigger how NIDSy reacts to actual C++14 engine and alert lifecycle events:</p>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant">Live Preview Below</span>
+      </div>
+      <div class="flex flex-wrap gap-gutter-sm">
+        <button type="button" data-event-trigger="warning" class="px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-tint-amber font-label text-label-md text-light-on-warning-container hover:border-amber-vivid">New Warning Anomaly</button>
+        <button type="button" data-event-trigger="critical" class="px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-tint-coral font-label text-label-md text-light-on-error-container hover:border-coral-red">New Critical Anomaly</button>
+        <button type="button" data-event-trigger="disconnected" class="px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-warning-container font-label text-label-md text-light-on-warning-container hover:border-amber-vivid">Engine Disconnected</button>
+        <button type="button" data-event-trigger="resolved" class="px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-tint-teal font-label text-label-md text-light-on-primary-container hover:border-teal-accent">Alert Resolved</button>
+        <button type="button" data-event-trigger="idle" class="px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-tint-emerald font-label text-label-md text-light-on-success-container hover:border-emerald-vivid">No Active Alerts</button>
+      </div>
+    </section>
+
+    <!-- Floating Companion + Expanded Interactive Assistant Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left: Floating Corner Trigger & Speech Bubble -->
+      <div class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Floating Corner Companion</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Animated bottom-right officer with live speech bubble</p>
+          </div>
+          <span id="live-state-pill" class="px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm uppercase">CRITICAL ALARM</span>
+        </div>
+
+        <div class="rounded-md bg-light-background border border-light-outline-variant p-gutter-lg flex items-end justify-end min-h-[190px]">
+          <div class="flex items-end gap-gutter-sm">
+            <div class="max-w-[235px] rounded-md bg-light-surface border border-light-outline-variant shadow-md p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm uppercase text-light-primary">Officer NIDSy</span>
+                <span id="bubble-badge" class="px-1.5 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm uppercase">CRITICAL</span>
+              </div>
+              <p id="bubble-speech" class="font-body text-body-sm text-light-on-surface font-medium leading-snug">&#34;OFFICER ALERT! WE HAVE AN ANOMALY!&#34;</p>
+              <a id="bubble-nav-link" href="#security-alerts" class="font-label text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                <span>Check Security Alerts</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+            <div id="live-avatar-stage" data-nidsy-state="critical" class="w-20 h-20 rounded-full bg-light-surface border-2 border-coral-red shadow-md flex items-center justify-center shrink-0">
+              <!-- SVG injected -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Navigation & Controls -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Reduced Motion</span>
+            <span class="font-body text-body-sm text-light-on-surface">Honors OS setting &amp; manual toggle</span>
+          </div>
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Sound Effects</span>
+            <span class="font-body text-body-sm text-light-on-surface">Disabled by default; optional mute</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Expanded Interactive Assistant Conversation Panel -->
+      <div class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-md shadow-md overflow-hidden flex flex-col">
+        <!-- Panel Header -->
+        <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div id="panel-avatar-stage" data-nidsy-state="critical" class="w-12 h-12 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center shrink-0">
+              <!-- SVG injected -->
+            </div>
+            <div>
+              <div class="flex items-center gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-light-on-surface">NIDSy Security Assistant</h2>
+                <span id="panel-badge" class="px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm uppercase">CRITICAL</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">C++14 Statistical Engine · Real Telemetry Grounded</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="panel-mute-btn" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications_active</span>
+              <span>Mute</span>
+            </button>
+            <button id="panel-sound-btn" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">volume_off</span>
+              <span>Sound: Off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Announcement Banner -->
+        <div id="panel-alert-banner" class="px-gutter-lg py-gutter-sm bg-light-tint-coral border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-mono text-mono-sm font-semibold text-light-error">ALT-2041 · DDOS_LIKE</span>
+            <span class="font-body text-body-sm text-light-on-surface">Packet rate 363.0 pkt/s vs. 245.0 pkt/s limit</span>
+          </div>
+          <a href="#security-alerts" class="font-label text-label-sm text-light-primary hover:underline">Open Security Alerts</a>
+        </div>
+
+        <!-- Conversation Thread -->
+        <div id="chat-thread" class="p-gutter-md flex flex-col gap-gutter-sm bg-light-background min-h-[200px] max-h-[260px] overflow-y-auto">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-sm shrink-0">NIDSy</span>
+            <div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm text-body-sm text-light-on-surface">
+              OFFICER ALERT! WE HAVE AN ANOMALY! Packet rate spiked to <span class="font-mono font-semibold">363.0 pkt/s</span> on <span class="font-mono">edge-gw-01</span>. Ask me about this anomaly or choose a quick prompt below.
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing Indicator (shown during THINKING state) -->
+        <div id="typing-indicator" hidden class="px-gutter-md py-gutter-xs bg-light-background border-t border-light-outline-variant flex items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant">NIDSy is thinking</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary nidsy-typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary nidsy-typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary nidsy-typing-dot"></span>
+          </span>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="px-gutter-md py-gutter-sm bg-light-surface border-t border-light-outline-variant flex flex-wrap gap-gutter-xs">
+          <button type="button" data-quick-prompt="Explain this anomaly." class="px-gutter-sm py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">Explain this anomaly.</button>
+          <button type="button" data-quick-prompt="Show latest alerts." class="px-gutter-sm py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">Show latest alerts.</button>
+          <button type="button" data-quick-prompt="Explain adaptive thresholds." class="px-gutter-sm py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">Explain adaptive thresholds.</button>
+          <button type="button" data-quick-prompt="Check engine status." class="px-gutter-sm py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">Check engine status.</button>
+          <button type="button" data-quick-prompt="Take me to Event Logs." class="px-gutter-sm py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">Take me to Event Logs.</button>
+        </div>
+
+        <!-- Input & Send -->
+        <form id="chat-form" class="p-gutter-md bg-light-surface border-t border-light-outline-variant flex items-center gap-gutter-sm">
+          <input id="chat-input" type="text" placeholder="Ask Officer NIDSy about alerts, thresholds, or engine health..." class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:outline-none">
+          <button type="submit" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-90">
+            <span>Send</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+          </button>
+        </form>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      function createNidsySvg(sizeClass) {
+        return '<svg viewBox="0 0 120 120" class="nidsy-svg ' + sizeClass + '" aria-hidden="true">' +
+          '<g class="nidsy-prop-alarm nidsy-layer">' +
+            '<circle cx="60" cy="56" r="50" fill="none" stroke="#F43F5E" stroke-width="2" stroke-dasharray="5 4" opacity="0.65" />' +
+          '</g>' +
+          '<g class="nidsy-body-group">' +
+            '<!-- Boots & Legs -->' +
+            '<rect x="47" y="92" width="10" height="16" rx="3" fill="#1E293B" />' +
+            '<rect x="63" y="92" width="10" height="16" rx="3" fill="#1E293B" />' +
+            '<rect x="45" y="104" width="13" height="6" rx="3" fill="#0F172A" />' +
+            '<rect x="62" y="104" width="13" height="6" rx="3" fill="#0F172A" />' +
+            '<!-- Left Arm -->' +
+            '<g class="nidsy-arm-left">' +
+              '<rect x="33" y="70" width="9" height="20" rx="4.5" fill="#1E293B" />' +
+              '<rect x="33" y="84" width="9" height="3" fill="#14B8A6" />' +
+              '<circle cx="37.5" cy="91" r="4" fill="#FDE2CE" />' +
+              '<g class="nidsy-prop-magnifier nidsy-layer">' +
+                '<line x1="34" y1="88" x2="22" y2="74" stroke="#475569" stroke-width="3" stroke-linecap="round" />' +
+                '<circle cx="18" cy="68" r="8" fill="#E0F2FE" stroke="#0F766E" stroke-width="2.5" />' +
+              '</g>' +
+            '</g>' +
+            '<!-- Right Arm -->' +
+            '<g class="nidsy-arm-right">' +
+              '<rect x="78" y="70" width="9" height="20" rx="4.5" fill="#1E293B" />' +
+              '<rect x="78" y="84" width="9" height="3" fill="#14B8A6" />' +
+              '<circle cx="82.5" cy="91" r="4" fill="#FDE2CE" />' +
+              '<g class="nidsy-prop-thumbsup nidsy-layer">' +
+                '<rect x="81" y="83" width="3.5" height="6" rx="1.5" fill="#FDE2CE" />' +
+              '</g>' +
+            '</g>' +
+            '<!-- Torso / Navy Uniform -->' +
+            '<rect x="42" y="67" width="36" height="28" rx="8" fill="#1E293B" />' +
+            '<polygon points="52,67 60,75 68,67" fill="#14B8A6" />' +
+            '<rect x="42" y="85" width="36" height="4" fill="#0F172A" />' +
+            '<rect x="56" y="84" width="8" height="6" rx="1" fill="#F59E0B" />' +
+            '<!-- Small Security Badge -->' +
+            '<path d="M66 74 L72 74 L72 79 C72 81.5 69 83 69 83 C69 83 66 81.5 66 79 Z" fill="#14B8A6" stroke="#CCFBF1" stroke-width="0.8" />' +
+            '<!-- Head Group -->' +
+            '<g class="nidsy-head-group">' +
+              '<!-- Hair Back -->' +
+              '<circle cx="60" cy="48" r="24" fill="#3F2E26" />' +
+              '<!-- Face -->' +
+              '<ellipse cx="60" cy="49" rx="20" ry="18" fill="#FDE2CE" />' +
+              '<!-- Blush -->' +
+              '<ellipse cx="47" cy="53" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.7" />' +
+              '<ellipse cx="73" cy="53" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.7" />' +
+              '<!-- Hair Bangs -->' +
+              '<path d="M40 44 Q48 34 60 39 Q72 34 80 44 Q74 31 60 31 Q46 31 40 44 Z" fill="#3F2E26" />' +
+              '<!-- Eyes -->' +
+              '<g class="nidsy-eyes-blink">' +
+                '<g class="nidsy-eyes-normal nidsy-layer">' +
+                  '<circle cx="51" cy="49" r="4.2" fill="#0F172A" />' +
+                  '<circle cx="69" cy="49" r="4.2" fill="#0F172A" />' +
+                  '<circle cx="52.4" cy="47.5" r="1.4" fill="#FFFFFF" />' +
+                  '<circle cx="70.4" cy="47.5" r="1.4" fill="#FFFFFF" />' +
+                '</g>' +
+                '<g class="nidsy-eyes-up nidsy-layer">' +
+                  '<circle cx="51" cy="48" r="4.2" fill="#0F172A" />' +
+                  '<circle cx="69" cy="48" r="4.2" fill="#0F172A" />' +
+                  '<circle cx="51.5" cy="46.2" r="1.5" fill="#FFFFFF" />' +
+                  '<circle cx="69.5" cy="46.2" r="1.5" fill="#FFFFFF" />' +
+                '</g>' +
+                '<g class="nidsy-eyes-happy nidsy-layer">' +
+                  '<path d="M47 50 Q51 45 55 50" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" />' +
+                  '<path d="M65 50 Q69 45 73 50" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" />' +
+                '</g>' +
+                '<g class="nidsy-eyes-wide nidsy-layer">' +
+                  '<circle cx="51" cy="49" r="5.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6" />' +
+                  '<circle cx="69" cy="49" r="5.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6" />' +
+                  '<circle cx="51" cy="49" r="2.2" fill="#0F172A" />' +
+                  '<circle cx="69" cy="49" r="2.2" fill="#0F172A" />' +
+                '</g>' +
+                '<g class="nidsy-eyes-serious nidsy-layer">' +
+                  '<circle cx="51" cy="49.5" r="3.8" fill="#0F172A" />' +
+                  '<circle cx="69" cy="49.5" r="3.8" fill="#0F172A" />' +
+                  '<circle cx="52" cy="48.2" r="1.2" fill="#FFFFFF" />' +
+                  '<circle cx="70" cy="48.2" r="1.2" fill="#FFFFFF" />' +
+                '</g>' +
+              '</g>' +
+              '<!-- Eyebrows -->' +
+              '<g class="nidsy-brows-normal nidsy-layer">' +
+                '<path d="M47 42 Q51 40 55 42" fill="none" stroke="#3F2E26" stroke-width="1.6" stroke-linecap="round" />' +
+                '<path d="M65 42 Q69 40 73 42" fill="none" stroke="#3F2E26" stroke-width="1.6" stroke-linecap="round" />' +
+              '</g>' +
+              '<g class="nidsy-brows-worried nidsy-layer">' +
+                '<path d="M46 43 Q51 41 55 39" fill="none" stroke="#3F2E26" stroke-width="1.8" stroke-linecap="round" />' +
+                '<path d="M65 39 Q69 41 74 43" fill="none" stroke="#3F2E26" stroke-width="1.8" stroke-linecap="round" />' +
+              '</g>' +
+              '<g class="nidsy-brows-serious nidsy-layer">' +
+                '<path d="M46 40 L55 43" fill="none" stroke="#3F2E26" stroke-width="1.8" stroke-linecap="round" />' +
+                '<path d="M74 40 L65 43" fill="none" stroke="#3F2E26" stroke-width="1.8" stroke-linecap="round" />' +
+              '</g>' +
+              '<!-- Mouths -->' +
+              '<path class="nidsy-mouth-smile nidsy-layer" d="M56 57 Q60 61 64 57" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />' +
+              '<path class="nidsy-mouth-big-smile nidsy-layer" d="M55 56 Q60 64 65 56 Z" fill="#E11D48" stroke="#0F172A" stroke-width="1.4" />' +
+              '<circle class="nidsy-mouth-think nidsy-layer" cx="61" cy="58" r="1.8" fill="#0F172A" />' +
+              '<path class="nidsy-mouth-worried nidsy-layer" d="M56 59 Q60 56 64 59" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />' +
+              '<ellipse class="nidsy-mouth-scream nidsy-layer" cx="60" cy="58.5" rx="4.2" ry="5" fill="#E11D48" stroke="#0F172A" stroke-width="1.5" />' +
+              '<line class="nidsy-mouth-serious nidsy-layer" x1="56" y1="58" x2="64" y2="58" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />' +
+              '<!-- Officer Cap -->' +
+              '<path d="M34 33 Q60 15 86 33 L82 40 L38 40 Z" fill="#1E293B" />' +
+              '<rect x="38" y="34" width="44" height="4" rx="1.5" fill="#14B8A6" />' +
+              '<path d="M37 38 Q60 44 83 38" fill="#0F172A" />' +
+              '<path d="M56 23 L64 23 L64 28 C64 31 60 32.5 60 32.5 C60 32.5 56 31 56 28 Z" fill="#14B8A6" />' +
+            '</g>' +
+          '</g>' +
+        '</svg>';
+      }
+
+      var stateMeta = [
+        { id: 'idle', title: '1. Idle', badge: 'NORMAL', badgeClass: 'bg-light-success-container text-light-on-success-container', borderTop: 'border-t-emerald-vivid', tint: 'bg-light-tint-emerald', speech: '"All clear! I\'m keeping an eye on your network."', desc: 'Natural blinking, breathing, looking around, occasional wave.' },
+        { id: 'happy', title: '2. Happy', badge: 'HAPPY', badgeClass: 'bg-light-primary-container text-light-on-primary-container', borderTop: 'border-t-teal-accent', tint: 'bg-light-tint-teal', speech: '"Monitoring is running smoothly! All baselines look great!"', desc: 'Smiling, jumping, waving both hands cheerfully.' },
+        { id: 'thinking', title: '3. Thinking', badge: 'THINKING', badgeClass: 'bg-light-info-container text-light-on-info-container', borderTop: 'border-t-sky-accent', tint: 'bg-light-tint-blue', speech: '"Let me check the C++14 rolling statistical baselines..."', desc: 'Looking upward, hand on chin, blinking, typing indicator.' },
+        { id: 'warning', title: '4. Warning', badge: 'WARNING', badgeClass: 'bg-light-warning-container text-light-on-warning-container', borderTop: 'border-t-amber-vivid', tint: 'bg-light-tint-amber', speech: '"Something looks unusual! Let\'s inspect the traffic."', desc: 'Worried brows, pointing toward the anomaly section.' },
+        { id: 'critical', title: '5. Critical Alarm', badge: 'CRITICAL', badgeClass: 'bg-light-error-container text-light-on-error-container', borderTop: 'border-t-coral-red', tint: 'bg-light-tint-coral', speech: '"OFFICER ALERT! WE HAVE AN ANOMALY!"', desc: 'Wide eyes, open mouth, both arms raised, dramatic jump.' },
+        { id: 'investigating', title: '6. Investigating', badge: 'INVESTIGATE', badgeClass: 'bg-light-info-container text-light-on-info-container', borderTop: 'border-t-electric-blue', tint: 'bg-light-tint-blue', speech: '"Follow me! Let\'s inspect the Detection Engine."', desc: 'Serious focus, magnifying glass scan, pointing to logs.' },
+        { id: 'success', title: '7. Success', badge: 'RESOLVED', badgeClass: 'bg-light-primary-container text-light-on-primary-container', borderTop: 'border-t-teal-accent', tint: 'bg-light-tint-teal', speech: '"Great work! This alert has been resolved."', desc: 'Big smile, happy jump, thumbs-up celebration.' }
+      ];
+
+      var grid = document.getElementById('states-grid');
+      stateMeta.forEach(function (s) {
+        var card = document.createElement('article');
+        card.className = 'cursor-pointer bg-light-surface border border-light-outline-variant border-t-4 ' + s.borderTop + ' rounded-md shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change';
+        card.innerHTML =
+          '<div class="flex flex-col gap-gutter-sm">' +
+            '<div class="flex items-center justify-between gap-gutter-xs">' +
+              '<span class="font-headline text-headline-sm text-light-on-surface">' + s.title + '</span>' +
+              '<span class="px-gutter-sm py-0.5 rounded-sm ' + s.badgeClass + ' font-label text-label-sm uppercase">' + s.badge + '</span>' +
+            '</div>' +
+            '<div data-nidsy-state="' + s.id + '" class="rounded bg-light-background border border-light-outline-variant p-gutter-sm flex items-center justify-center h-28">' +
+              createNidsySvg('w-24 h-24') +
+            '</div>' +
+            '<div class="rounded ' + s.tint + ' border border-light-outline-variant p-gutter-sm">' +
+              '<p class="font-body text-label-sm text-light-on-surface font-medium">' + s.speech + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<p class="font-body text-label-sm text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant">' + s.desc + '</p>';
+        card.addEventListener('click', function () { setPreviewState(s.id, s.speech, s.badge, s.badgeClass); });
+        grid.appendChild(card);
+      });
+
+      var liveStage = document.getElementById('live-avatar-stage');
+      var panelStage = document.getElementById('panel-avatar-stage');
+      liveStage.innerHTML = createNidsySvg('w-16 h-16');
+      panelStage.innerHTML = createNidsySvg('w-11 h-11');
+
+      function setPreviewState(stateId, speechText, badgeText, badgeClass) {
+        liveStage.setAttribute('data-nidsy-state', stateId);
+        panelStage.setAttribute('data-nidsy-state', stateId);
+        if (speechText) document.getElementById('bubble-speech').textContent = speechText;
+        if (badgeText) {
+          document.getElementById('bubble-badge').textContent = badgeText;
+          document.getElementById('bubble-badge').className = 'px-1.5 py-0.5 rounded-sm ' + badgeClass + ' font-label text-label-sm uppercase';
+          document.getElementById('panel-badge').textContent = badgeText;
+          document.getElementById('panel-badge').className = 'px-gutter-sm py-0.5 rounded-sm ' + badgeClass + ' font-label text-label-sm uppercase';
+          document.getElementById('live-state-pill').textContent = stateId.toUpperCase();
+          document.getElementById('live-state-pill').className = 'px-gutter-sm py-0.5 rounded-sm ' + badgeClass + ' font-label text-label-sm uppercase';
+        }
+      }
+
+      // Real event triggers
+      var eventReactions = {
+        warning: { state: 'warning', speech: '"Something looks unusual! Port diversity reached 41 ports on subnet 10.24.8.0/24."', badge: 'WARNING', cls: 'bg-light-warning-container text-light-on-warning-container' },
+        critical: { state: 'critical', speech: '"OFFICER ALERT! WE HAVE AN ANOMALY!"', badge: 'CRITICAL', cls: 'bg-light-error-container text-light-on-error-container' },
+        disconnected: { state: 'warning', speech: '"Engine connection interrupted! C++14 sensor edge-gw-01 is offline."', badge: 'OFFLINE', cls: 'bg-light-warning-container text-light-on-warning-container' },
+        resolved: { state: 'success', speech: '"Great work! Alert ALT-2041 has been resolved."', badge: 'RESOLVED', cls: 'bg-light-primary-container text-light-on-primary-container' },
+        idle: { state: 'idle', speech: '"All clear! No active alerts right now."', badge: 'NORMAL', cls: 'bg-light-success-container text-light-on-success-container' }
+      };
+
+      document.querySelectorAll('[data-event-trigger]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var ev = eventReactions[btn.getAttribute('data-event-trigger')];
+          if (!ev) return;
+          setPreviewState(ev.state, ev.speech, ev.badge, ev.cls);
+        });
+      });
+
+      // Conversation UI
+      var chatThread = document.getElementById('chat-thread');
+      var typingEl = document.getElementById('typing-indicator');
+      var chatForm = document.getElementById('chat-form');
+      var chatInput = document.getElementById('chat-input');
+
+      var promptReplies = {
+        'Explain this anomaly.': { state: 'investigating', badge: 'INVESTIGATE', cls: 'bg-light-info-container text-light-on-info-container', reply: 'ALT-2041 (DDOS_LIKE) triggered because Packet Rate reached 363.0 pkt/s, exceeding the C++14 rolling upper bound of 245.0 pkt/s (mean 118.4, sigma 14.2).' },
+        'Show latest alerts.': { state: 'warning', badge: 'ALERTS', cls: 'bg-light-warning-container text-light-on-warning-container', reply: 'Active alerts: ALT-2041 (CRITICAL · DDOS_LIKE · 18:20:04 UTC) and ALT-2039 (WARNING · PORT_SCAN_LIKE · 18:12:41 UTC).' },
+        'Explain adaptive thresholds.': { state: 'happy', badge: 'INFO', cls: 'bg-light-primary-container text-light-on-primary-container', reply: 'The C++14 engine computes a rolling mean and standard deviation over recent 10s windows, setting upper/lower bounds at mean +/- 3.0 sigma so baselines adapt to normal traffic shifts.' },
+        'Check engine status.': { state: 'idle', badge: 'HEALTHY', cls: 'bg-light-success-container text-light-on-success-container', reply: 'C++14 Statistical Core is ACTIVE on sensor edge-gw-01. Warm-up is 100% (300/300 samples) with 5.0s ingestion cadence.' },
+        'Take me to Event Logs.': { state: 'investigating', badge: 'NAVIGATE', cls: 'bg-light-info-container text-light-on-info-container', reply: 'Heading to Event Logs! You can inspect EVT-90418 and EVT-90415 feature windows there.' }
+      };
+
+      function appendMessage(sender, text, isUser) {
+        var row = document.createElement('div');
+        row.className = isUser ? 'flex items-start justify-end gap-gutter-sm' : 'flex items-start gap-gutter-sm';
+        row.innerHTML = isUser
+          ? '<div class="rounded-md bg-light-primary text-light-on-primary p-gutter-sm text-body-sm max-w-[80%]">' + text + '</div>'
+          : '<span class="px-1.5 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-sm shrink-0">NIDSy</span><div class="rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm text-body-sm text-light-on-surface max-w-[85%]">' + text + '</div>';
+        chatThread.appendChild(row);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      function handleUserMessage(msg) {
+        if (!msg.trim()) return;
+        appendMessage('You', msg, true);
+        setPreviewState('thinking', '"Let me check that for you..."', 'THINKING', 'bg-light-info-container text-light-on-info-container');
+        typingEl.removeAttribute('hidden');
+        setTimeout(function () {
+          typingEl.setAttribute('hidden', '');
+          var match = promptReplies[msg] || {
+            state: 'investigating',
+            badge: 'NIDSy',
+            cls: 'bg-light-info-container text-light-on-info-container',
+            reply: 'I checked the current telemetry: 14,892 total events, 4 active alerts (1 critical DDOS_LIKE). Use Security Alerts or Event Logs to inspect individual windows.'
+          };
+          setPreviewState(match.state, '"' + match.reply.slice(0, 72) + (match.reply.length > 72 ? '...' : '') + '"', match.badge, match.cls);
+          appendMessage('NIDSy', match.reply, false);
+        }, 450);
+      }
+
+      document.querySelectorAll('[data-quick-prompt]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          handleUserMessage(btn.getAttribute('data-quick-prompt'));
+        });
+      });
+
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = chatInput.value;
+        chatInput.value = '';
+        handleUserMessage(val);
+      });
+
+      // Reduced motion toggle
+      var motionBtn = document.getElementById('showcase-motion-btn');
+      var motionLabel = document.getElementById('showcase-motion-label');
+      var reduced = false;
+      motionBtn.addEventListener('click', function () {
+        reduced = !reduced;
+        document.body.classList.toggle('nidsy-reduced-motion', reduced);
+        motionLabel.textContent = reduced ? 'Animations: Reduced' : 'Animations: Active';
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -18,9 +18,13 @@ import {
   Sun
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { analyticsApi } from '../lib/api'
+import api from '../lib/api'
 import LoginModal from './LoginModal'
 import { useTheme } from '../context/ThemeContext'
+import { NIDSyProvider, NIDSyContext } from '../context/NIDSyContext'
+import NIDSyFloatingCompanion from './NIDSyFloatingCompanion'
+import NIDSyChatPanel from './NIDSyChatPanel'
+import '../components/NIDSyCharacter.css'
 
 const navigation = [
   { name: 'Overview', href: '/overview', icon: LayoutDashboard },
@@ -32,19 +36,20 @@ const navigation = [
   { name: 'Event Logs', href: '/events', icon: ListChecks },
 ]
 
-export default function Layout() {
+function LayoutContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [health, setHealth] = useState(null)
   const location = useLocation()
   const { user, isAuthenticated, logout, openLoginModal } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const { state: nidsyState, refreshEngineHealth, refreshAlerts } = useContext(NIDSyContext)
 
   useEffect(() => {
     let active = true
     async function checkHealth() {
       try {
-        const res = await analyticsApi.getHealth()
+        const res = await api.getHealth()
         if (active) setHealth(res.data)
       } catch {
         if (active) setHealth({ status: 'offline', database: 'disconnected', engine: { ready: false } })
@@ -59,6 +64,14 @@ export default function Layout() {
   }, [])
 
   const engineOnline = Boolean(health?.engine?.ready && health?.database === 'connected')
+
+  // Sync NIDSy context with engine health
+  useEffect(() => {
+    if (nidsyState.isAuthenticated && health) {
+      refreshEngineHealth()
+      refreshAlerts()
+    }
+  }, [health, nidsyState.isAuthenticated, refreshEngineHealth, refreshAlerts])
 
   return (
     <div className="min-h-screen bg-surface-50 text-text-primary">
@@ -243,6 +256,18 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {/* NIDSy Floating Companion & Chat Panel */}
+      <NIDSyFloatingCompanion />
+      <NIDSyChatPanel />
     </div>
+  )
+}
+
+export default function Layout() {
+  return (
+    <NIDSyProvider>
+      <LayoutContent />
+    </NIDSyProvider>
   )
 }

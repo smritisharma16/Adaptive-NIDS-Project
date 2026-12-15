@@ -74,24 +74,14 @@ export default {
           200: '#F1F5F9',
           300: '#E2E8F0',
           400: '#CBD5E1',
-          // Dark theme surfaces
-          50_dark: '#0F172A', // slate-900
-          100_dark: '#1E293B', // slate-800
-          200_dark: '#334155', // slate-700
-          300_dark: '#475569', // slate-600
         },
         text: {
           primary: '#1E293B',
           secondary: '#475569',
           muted: '#94A3B8',
-          // Dark theme text
-          primary_dark: '#F1F5F9', // slate-100
-          secondary_dark: '#CBD5E1', // slate-300
-          muted_dark: '#94A3B8', // slate-400
         },
         border: {
           DEFAULT: '#CBD5E1',
-          dark: '#334155',
         }
       },
       fontFamily: {
