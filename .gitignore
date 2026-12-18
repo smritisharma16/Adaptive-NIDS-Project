@@ -31,3 +31,15 @@ npm-debug.log*
 **/*.obj
 **/*.dll
 **/*.so
+# Temporary NIDS debugging files
+backend/detection-engine/g++
+backend/detection-engine/output.txt
+backend/detection-engine/results.txt
+backend/detection-engine/debug_test.cpp
+backend/detection-engine/test_anomaly.cpp
+backend/detection-engine/tests/debug_anomaly.cpp
+backend/detection-engine/tests/debug_test.cpp
+
+# Generated test reports
+backend/test-results.json
+backend/traffic-failures.json
