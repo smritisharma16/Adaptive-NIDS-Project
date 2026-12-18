@@ -4,6 +4,7 @@
  */
 
 const { body, query, param, validationResult } = require('express-validator');
+const { FEATURE_NAMES } = require('../models/security_event');
 
 /**
  * Middleware to check validation results and return early if invalid
@@ -74,6 +75,31 @@ const trafficBatchValidation = [
     .custom(isNonNegativeFiniteNumber)
     .withMessage('port_diversity must be a finite non-negative number'),
 
+  body('events.*.byte_rate')
+    .optional()
+    .custom(isNonNegativeFiniteNumber)
+    .withMessage('byte_rate must be a finite non-negative number'),
+
+  body('events.*.source_ip_diversity')
+    .optional()
+    .custom(isNonNegativeFiniteNumber)
+    .withMessage('source_ip_diversity must be a finite non-negative number'),
+
+  body('events.*.repeated_connection_attempts')
+    .optional()
+    .custom(isNonNegativeFiniteNumber)
+    .withMessage('repeated_connection_attempts must be a finite non-negative number'),
+
+  body('events.*.avg_packet_size')
+    .optional()
+    .custom(isNonNegativeFiniteNumber)
+    .withMessage('avg_packet_size must be a finite non-negative number'),
+
+  body('events.*.protocol_distribution')
+    .optional()
+    .custom(isNonNegativeFiniteNumber)
+    .withMessage('protocol_distribution must be a finite non-negative number'),
+
   // Reject client-supplied internal fields
   body('events.*.event_id')
     .not().exists()
@@ -141,8 +167,8 @@ const trafficBatchValidation = [
 
   body('events.*.correlated_features.*')
     .optional()
-    .isIn(['packet_rate', 'connection_rate', 'port_diversity'])
-    .withMessage('correlated_features must be one of: packet_rate, connection_rate, port_diversity'),
+    .isIn(FEATURE_NAMES)
+    .withMessage(`correlated_features must be one of: ${FEATURE_NAMES.join(', ')}`),
 
   handleValidation
 ];
@@ -278,8 +304,8 @@ const engineValidation = [
   
   body('events.*.correlated_features.*')
     .optional()
-    .isIn(['packet_rate', 'connection_rate', 'port_diversity'])
-    .withMessage('correlated_features must be one of: packet_rate, connection_rate, port_diversity'),
+    .isIn(FEATURE_NAMES)
+    .withMessage(`correlated_features must be one of: ${FEATURE_NAMES.join(', ')}`),
   
   // detection_explanation - required
   body('events.*.detection_explanation')

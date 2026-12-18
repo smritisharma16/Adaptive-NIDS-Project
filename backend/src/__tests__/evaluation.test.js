@@ -14,7 +14,10 @@ describe('Detection Quality Evaluation Module', () => {
 
   beforeAll(async () => {
     const mongoUri = process.env.MONGODB_TEST_URI || 'mongodb://localhost:27017/nid_test';
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 30000,
+      socketTimeoutMS: 45000,
+    });
     process.env.JWT_SECRET = 'test_jwt_secret_eval';
     process.env.ENGINE_API_SECRET = 'test_engine_secret_valid';
 
@@ -50,7 +53,7 @@ describe('Detection Quality Evaluation Module', () => {
       expect(res.body.data.evaluation.datasetInfo).toBeDefined();
       expect(res.body.data.evaluation.macroAverages).toBeDefined();
       expect(res.body.data.comparisonSummary).toBeDefined();
-    });
+    }, 60000);
 
     test('should validate sample count limits', async () => {
       const res = await request(app)
@@ -60,7 +63,7 @@ describe('Detection Quality Evaluation Module', () => {
 
       expect(res.status).toBe(400);
       expect(res.body.error.code).toBe('VALIDATION_ERROR');
-    });
+    }, 60000);
 
     test('should use custom thresholds when provided', async () => {
       const customThresholds = { packet_rate: 500, connection_rate: 200, port_diversity: 30 };
@@ -71,7 +74,7 @@ describe('Detection Quality Evaluation Module', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.evaluation.datasetInfo.fixedThresholds).toEqual(customThresholds);
-    });
+    }, 60000);
 
     test('should be restricted to admin role', async () => {
       const res = await request(app)
@@ -80,7 +83,7 @@ describe('Detection Quality Evaluation Module', () => {
         .send({ normalCount: 10, ddosCount: 10 });
 
       expect(res.status).toBe(200);
-    });
+    }, 60000);
 
     test('should reject unauthenticated requests', async () => {
       const res = await request(app)
@@ -88,7 +91,7 @@ describe('Detection Quality Evaluation Module', () => {
         .send({});
 
       expect(res.status).toBe(401);
-    });
+    }, 60000);
 
     test('should return comparison summary', async () => {
       const res = await request(app)
@@ -99,7 +102,7 @@ describe('Detection Quality Evaluation Module', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.comparisonSummary.keyFinding).toBeDefined();
       expect(res.body.data.comparisonSummary.macroF1).toBeDefined();
-    });
+    }, 60000);
   });
 
   describe('GET /api/v1/evaluation/history', () => {

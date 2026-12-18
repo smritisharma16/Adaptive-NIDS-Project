@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, useEffect, useCallback, useRef } from 'react';
-import api from '../lib/api';
+import api, { alertsApi } from '../lib/api';
 import { useAuth } from './AuthContext';
 
 /**
@@ -94,6 +94,32 @@ const ActionTypes = {
   CLEAR_TEST: 'CLEAR_TEST',
 };
 
+/**
+ * Get unique event ID from an alert object
+ * Handles both MongoDB _id and string event_id field from populated SecurityEvent
+ */
+export function getEventId(alert) {
+  // After population, event_id is the SecurityEvent document
+  // SecurityEvent has both event_id (string UUID) and _id (ObjectId)
+  if (alert.event_id?.event_id) return alert.event_id.event_id;  // String UUID
+  if (alert.event_id?._id) return alert.event_id._id;           // ObjectId as fallback
+  if (alert._id) return alert._id;                               // Direct ObjectId
+  return null;
+}
+
+/**
+ * Check if an alert is critical
+ * Handles both populated event_id and direct severity access
+ */
+export function isCriticalAlert(alert) {
+  // After population, event_id is the SecurityEvent document with severity field directly
+  if (alert.event_id?.severity === 'critical') return true;
+  // Fallback: check if severity is directly on alert (edge case)
+  if (alert.severity === 'critical') return true;
+  // Fallback: check if event_id is an ObjectId string (not fully populated)
+  return false;
+}
+
 // Reducer
 function nidsyReducer(state, action) {
   switch (action.type) {
@@ -154,8 +180,44 @@ function nidsyReducer(state, action) {
       };
     }
 
-    case ActionTypes.SET_CHARACTER_STATE:
-      return { ...state, characterState: action.payload };
+    case ActionTypes.SET_CHARACTER_STATE: {
+      const newCharState = action.payload;
+      // Priority: higher = more urgent
+      const priority = {
+        testing: 10,
+        critical: 9,
+        offline: 8,
+        warning: 7,
+        investigating: 6,
+        thinking: 5,
+        success: 4,
+        happy: 3,
+        idle: 2,
+      };
+      const currentPriority = priority[state.characterState] || 0;
+      const newPriority = priority[newCharState] || 0;
+
+      // If a critical reaction is pending (recent new critical event), allow return to idle
+      // as the temporary siren reaction expires after ~10 seconds.
+      // Only block downgrade if there is a genuine offline/critical system condition
+      // beyond the temporary alert reaction.
+      const hasPendingCriticalReaction = state.pendingCriticalAlert;
+      const hasOfflineCondition = state.engineHealth?.status === 'offline' || state.engineHealth?.status === 'degraded';
+
+      // Block downgrade from critical only if there's a real offline condition
+      // (not just unresolved alerts from previous events)
+      if (hasOfflineCondition && !hasPendingCriticalReaction && newPriority < priority.offline) {
+        return state; // Block downgrade from offline state
+      }
+
+      // If there's a pending critical reaction, allow return to idle
+      // even if activeCriticalCount > 0 (alerts remain visible on dashboard)
+      if (state.characterState === 'critical' && newPriority < priority.critical && hasPendingCriticalReaction) {
+        // Allow downgrade to idle when the temporary reaction expires
+      }
+
+      return { ...state, characterState: newCharState };
+    }
 
     case ActionTypes.TOGGLE_SOUND: {
       const newValue = !state.soundEnabled;
@@ -173,8 +235,17 @@ function nidsyReducer(state, action) {
     }
 
     case ActionTypes.UPDATE_ALERT_COUNTS: {
-      const critical = action.payload.filter(a => a.event_id?.severity === 'critical').length;
-      const warning = action.payload.filter(a => a.event_id?.severity === 'warning' || a.event_id?.severity === 'high' || a.event_id?.severity === 'medium').length;
+      // Count critical alerts from the currently fetched alerts (status: 'new').
+      // The polling endpoint filters for status='new' only, so this count reflects
+      // newly raised/unacknowledged critical alerts from the latest poll.
+      // The count should never go to 0 just because a siren timed out —
+      // existing alerts from earlier polls remain in the alerts array and are re-counted.
+      const critical = action.payload.filter(a => isCriticalAlert(a)).length;
+      // Check severity on populated event_id or directly on alert for warning/high/medium
+      const warning = action.payload.filter(a => {
+        const sev = a.event_id?.severity || a.severity;
+        return sev === 'warning' || sev === 'high' || sev === 'medium';
+      }).length;
       return {
         ...state,
         activeCriticalCount: critical,
@@ -186,7 +257,9 @@ function nidsyReducer(state, action) {
       return { ...state, pendingCriticalAlert: action.payload };
 
     case ActionTypes.DISMISS_CRITICAL: {
-      // Reset character state to idle when critical is dismissed
+      // Reset pendingCriticalAlert when dismissed
+      // CharacterState returns to idle after the temporary reaction ends,
+      // regardless of unresolved critical alerts still showing on dashboard.
       const newState = { ...state, pendingCriticalAlert: false };
       if (newState.characterState === 'critical') {
         newState.characterState = 'idle';
@@ -230,7 +303,6 @@ function nidsyReducer(state, action) {
   }
 }
 
-// Provider component
 export function NIDSyProvider({ children }) {
   const [state, dispatch] = useReducer(nidsyReducer, initialState);
   const { isAuthenticated, user } = useAuth();
@@ -240,6 +312,18 @@ export function NIDSyProvider({ children }) {
   const alertPollIntervalRef = useRef(null);
   const isMountedRef = useRef(true);
   const lastAlertCheckRef = useRef(new Date(0));
+
+  // Use event-IDs Set for siren deduplication (fixes replay bug after refresh)
+  const seenCriticalEventIdsRef = useRef(new Set());
+
+  // Dedicated flag to track if we've completed the initial alert load
+  // This must be independent of React state to avoid stale reads
+  const hasInitialAlertLoadCompletedRef = useRef(false);
+
+  // Reaction generation counter: each new critical event increments this.
+  // The 10-second timeout only dismisses if its generation is still current,
+  // preventing older timeouts from dismissing newer critical reactions.
+  const criticalReactionGenerationRef = useRef(0);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -298,30 +382,67 @@ export function NIDSyProvider({ children }) {
     const pollAlerts = async () => {
       try {
         // Filter for 'new' status (unresolved alerts - our definition of 'open')
-        const response = await api.getAlerts({ limit: 50, status: 'new' });
-        // API returns { success: true, data: { alerts: [...], ... } }
-        const alerts = response.data?.alerts || response.data || [];
+        const response = await alertsApi.getAlerts({ limit: 50, status: 'new' });
+        // API returns { success: true, data: { alerts: [...], pagination: {...}, stats: {...} } }
+        const alerts = response.data?.data?.alerts || [];
         if (isMountedRef.current) {
           dispatch({ type: ActionTypes.SET_ALERTS, payload: alerts });
+
+          // Update counts with new alerts
           dispatch({ type: ActionTypes.UPDATE_ALERT_COUNTS, payload: alerts });
 
-          // Check for new critical alerts
-          const criticalAlerts = alerts.filter(a => a.event_id?.severity === 'critical');
-          if (criticalAlerts.length > 0) {
-            const latestCritical = criticalAlerts[0];
-            const lastCheck = lastAlertCheckRef.current;
-            const alertTime = new Date(latestCritical.createdAt || latestCritical.timestamp || latestCritical.event_id?.timestamp);
+          // Check for new critical alerts using event-ID deduplication
+          const criticalAlerts = alerts.filter(isCriticalAlert);
 
-            if (alertTime > lastCheck) {
-              lastAlertCheckRef.current = alertTime;
-              dispatch({ type: ActionTypes.SET_PENDING_CRITICAL, payload: true });
-              // Auto-dismiss after 10 seconds if not manually dismissed
-              setTimeout(() => {
-                if (isMountedRef.current) {
-                  dispatch({ type: ActionTypes.DISMISS_CRITICAL });
-                }
-              }, 10000);
+          // FIRST POLL: Establish baseline of known critical events at startup
+          // This baseline only contains alerts that existed before monitoring began.
+          // After initial load, ANY new critical alert (not previously seen) will trigger.
+          const isFirstPoll = !hasInitialAlertLoadCompletedRef.current;
+
+          if (isFirstPoll) {
+            // Establish baseline: record critical alerts seen at startup.
+            // These are "existing" alerts from before monitoring started.
+            for (const alert of criticalAlerts) {
+              const eventId = getEventId(alert);
+              if (eventId) {
+                seenCriticalEventIdsRef.current.add(eventId);
+              }
             }
+            hasInitialAlertLoadCompletedRef.current = true;
+          }
+
+          // After initial baseline is set, detect ANY new critical alert not in baseline
+          // This runs on every poll (unconditionally after baseline establishment)
+          let hasNewCritical = false;
+          const seenIds = new Set(seenCriticalEventIdsRef.current); // snapshot for this cycle
+
+          if (!isFirstPoll) {
+            for (const alert of criticalAlerts) {
+              const eventId = getEventId(alert);
+              // Only trigger if this event ID is NOT in our baseline
+              if (eventId && !seenIds.has(eventId)) {
+                hasNewCritical = true;
+                // Add to baseline to prevent future replays of the same event
+                seenCriticalEventIdsRef.current.add(eventId);
+              }
+            }
+          }
+
+          if (hasNewCritical) {
+            // Reset lastAlertCheck to now to trigger siren
+            lastAlertCheckRef.current = new Date();
+            // Increment generation so older timeouts won't dismiss this newer reaction
+            criticalReactionGenerationRef.current += 1;
+            const currentGeneration = criticalReactionGenerationRef.current;
+            dispatch({ type: ActionTypes.SET_PENDING_CRITICAL, payload: true });
+
+            // Auto-dismiss after 10 seconds if not manually dismissed.
+            // Only dismiss if this generation is still current (no newer event restarted the siren).
+            setTimeout(() => {
+              if (isMountedRef.current && criticalReactionGenerationRef.current === currentGeneration) {
+                dispatch({ type: ActionTypes.DISMISS_CRITICAL });
+              }
+            }, 10000);
           }
         }
       } catch (error) {
@@ -451,8 +572,9 @@ export function NIDSyProvider({ children }) {
     refreshAlerts: useCallback(async () => {
       try {
         // Filter for 'new' status (unresolved alerts - our definition of 'open')
-        const response = await api.getAlerts({ limit: 50, status: 'new' });
-        const alerts = response.data?.alerts || response.data || [];
+        const response = await alertsApi.getAlerts({ limit: 50, status: 'new' });
+        // API returns { success: true, data: { alerts: [...], ... } }
+        const alerts = response.data?.data?.alerts || [];
         dispatch({ type: ActionTypes.SET_ALERTS, payload: alerts });
         dispatch({ type: ActionTypes.UPDATE_ALERT_COUNTS, payload: alerts });
       } catch (error) {

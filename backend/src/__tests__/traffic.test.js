@@ -602,6 +602,116 @@ describe('POST /api/v1/engine/ingest/traffic', () => {
       expect(normalRes.body.data.results[0].data.detector_status).toBe('NORMAL');
     });
 
+    test('should distinguish unavailable historical extended features from genuine zeros during recovery', async () => {
+      await stopEngine();
+      await SecurityEvent.deleteMany({});
+      await Alert.deleteMany({});
+
+      const docs = [];
+      for (let seq = 1; seq <= 30; seq++) {
+        docs.push({
+          event_id: `evt_legacy_${seq}`,
+          processing_sequence: String(seq),
+          timestamp: new Date(Date.now() + seq * 1000),
+          detection_category: [],
+          detector_status: 'NORMAL',
+          severity: 'low',
+          traffic_source: 'system',
+          observed_features: {
+            packet_rate: 100,
+            connection_rate: 50,
+            port_diversity: 5,
+            ...(seq === 30 ? { byte_rate: 0 } : {})
+          },
+          rolling_baseline_means: { packet_rate: 100, connection_rate: 50, port_diversity: 5 },
+          standard_deviations: { packet_rate: 1, connection_rate: 1, port_diversity: 1 },
+          thresholds_upper: { packet_rate: 102, connection_rate: 52, port_diversity: 7 },
+          thresholds_lower: { packet_rate: 98, connection_rate: 48, port_diversity: 3 },
+          z_scores: { packet_rate: 0, connection_rate: 0, port_diversity: 0 },
+          max_z_score: 0,
+          detection_explanation: 'Legacy 3-feature recovery test'
+        });
+      }
+      await SecurityEvent.insertMany(docs);
+
+      const observations = await buildRecoveryObservations(30);
+      expect(observations).toHaveLength(30);
+      expect(observations[0].byte_rate).toBeUndefined();
+      expect(observations[0].protocol_distribution).toBeUndefined();
+      expect(observations[29].byte_rate).toBe(0);
+      expect(observations[29].protocol_distribution).toBeUndefined();
+
+      expect(await startEngine()).toBe(true);
+
+      // Post-recovery 8-feature normal event must NOT false-positive from fake zero baselines
+      const res8 = await request(app)
+        .post('/api/v1/engine/ingest/traffic')
+        .set('X-Engine-Secret', testSecret)
+        .send({
+          events: [{
+            packet_rate: 100,
+            connection_rate: 50,
+            port_diversity: 5,
+            byte_rate: 5000,
+            source_ip_diversity: 20,
+            repeated_connection_attempts: 0,
+            avg_packet_size: 500,
+            protocol_distribution: 3
+          }]
+        });
+
+      expect(res8.status).toBe(200);
+      expect(res8.body.data.successful).toBe(1);
+      const data8 = res8.body.data.results[0].data;
+      expect(data8.detector_status).toBe('NORMAL');
+      expect(data8.baselines.mean_protocol_distribution).toBeNull();
+
+      const persisted = await SecurityEvent.findById(data8._id).lean();
+      expect(persisted.observed_features.byte_rate).toBe(5000);
+      expect(persisted.observed_features.repeated_connection_attempts).toBe(0);
+      expect(persisted.observed_features.protocol_distribution).toBe(3);
+      expect(persisted.rolling_baseline_means.protocol_distribution).toBeUndefined();
+    });
+
+    test('should accept 8-feature events with genuine zeros and reject invalid optional features', async () => {
+      const okRes = await request(app)
+        .post('/api/v1/engine/ingest/traffic')
+        .set('X-Engine-Secret', testSecret)
+        .send({
+          events: [{
+            packet_rate: 100,
+            connection_rate: 50,
+            port_diversity: 5,
+            byte_rate: 0,
+            source_ip_diversity: 0,
+            repeated_connection_attempts: 0,
+            avg_packet_size: 0,
+            protocol_distribution: 0
+          }]
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(okRes.body.data.successful).toBe(1);
+      const saved = await SecurityEvent.findById(okRes.body.data.results[0].data._id).lean();
+      expect(saved.observed_features.byte_rate).toBe(0);
+      expect(saved.observed_features.protocol_distribution).toBe(0);
+
+      const badRes = await request(app)
+        .post('/api/v1/engine/ingest/traffic')
+        .set('X-Engine-Secret', testSecret)
+        .send({
+          events: [{
+            packet_rate: 100,
+            connection_rate: 50,
+            port_diversity: 5,
+            byte_rate: -5
+          }]
+        });
+
+      expect(badRes.status).toBe(400);
+      expect(badRes.body.success).toBe(false);
+    });
+
     test('should fail closed when C++ engine crashes and recover cleanly on restart', async () => {
       const proc = getEngineProcess();
       expect(proc).not.toBeNull();

@@ -53,11 +53,88 @@ const enqueueEngineTask = (task) => {
   return run;
 };
 
+const CORE_FEATURES = ['packet_rate', 'connection_rate', 'port_diversity'];
+const OPTIONAL_FEATURES = [
+  'byte_rate',
+  'source_ip_diversity',
+  'repeated_connection_attempts',
+  'avg_packet_size',
+  'protocol_distribution'
+];
+const ALL_FEATURES = [...CORE_FEATURES, ...OPTIONAL_FEATURES];
+
 /**
  * Validate a single numeric traffic feature (allows 0, rejects negative/NaN/Infinity/non-number)
  */
 const isValidTrafficFeature = (value) => {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+};
+
+/**
+ * Validate traffic features:
+ * - Core 3 features (packet_rate, connection_rate, port_diversity) are strictly required.
+ * - Optional 5 extended features are allowed to be absent (undefined/null), but if present must be valid.
+ */
+const validateTrafficFeatures = (features) => {
+  if (!features || typeof features !== 'object' || Array.isArray(features)) {
+    return { valid: false, feature: 'packet_rate' };
+  }
+
+  for (const feature of CORE_FEATURES) {
+    if (!isValidTrafficFeature(features[feature])) {
+      return { valid: false, feature };
+    }
+  }
+
+  for (const feature of OPTIONAL_FEATURES) {
+    const val = features[feature];
+    if (val === undefined || val === null) {
+      continue;
+    }
+    if (!isValidTrafficFeature(val)) {
+      return { valid: false, feature };
+    }
+  }
+  return { valid: true };
+};
+
+/**
+ * Build a clean feature payload preserving genuine 0 values and omitting unavailable optional features
+ */
+const extractTrafficFeaturePayload = (source) => {
+  const payload = {};
+  for (const feature of CORE_FEATURES) {
+    payload[feature] = source[feature];
+  }
+  for (const feature of OPTIONAL_FEATURES) {
+    if (isValidTrafficFeature(source[feature])) {
+      payload[feature] = source[feature];
+    }
+  }
+  return payload;
+};
+
+/**
+ * Build a MongoDB feature-stat map (means, stddevs, thresholds, z-scores) from C++ baseline_stats.
+ * Core 3 features always emit finite numbers; optional 5 features are omitted when unavailable (null/undefined).
+ */
+const extractBaselineFeatureMap = (baselineStats = {}, prefix = '', fallbackCoreZero = false) => {
+  const result = {};
+  for (const feature of CORE_FEATURES) {
+    const raw = baselineStats[`${prefix}${feature}`];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      result[feature] = raw;
+    } else if (fallbackCoreZero) {
+      result[feature] = 0;
+    }
+  }
+  for (const feature of OPTIONAL_FEATURES) {
+    const raw = baselineStats[`${prefix}${feature}`];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      result[feature] = raw;
+    }
+  }
+  return result;
 };
 
 const clearActiveCommand = () => {
@@ -307,16 +384,14 @@ const mapToRecoveryStatus = (detectorStatus) => {
   if (validStatuses.includes(detectorStatus)) {
     return detectorStatus;
   }
-  // Fallback for legacy records without detector_status
-  // Check detection_category
-  // Note: This function is used per-event, so we check the event's detection_category
-  return 'NORMAL';
+  throw new Error(`Invalid or missing detector_status on recovery event: ${detectorStatus}`);
 };
 
 /**
  * Build recovery observations for C++ engine RECOVER command
- * Gets the latest 30 accepted (WARMUP/NORMAL) observations from MongoDB
+ * Gets the latest accepted (WARMUP/NORMAL) observations from MongoDB
  * sorted numerically in ascending processing_sequence order.
+ * Strictly validates the 3 core features and preserves optional extended features only when genuinely present.
  */
 const buildRecoveryObservations = async (windowLimit = 30) => {
   const safeLimit = Math.max(1, Math.min(3600, Number(windowLimit) || 30));
@@ -349,22 +424,34 @@ const buildRecoveryObservations = async (windowLimit = 30) => {
   ]);
 
   return recentAcceptedEvents.map((event) => {
-    const pr = event.observed_features?.packet_rate;
-    const cr = event.observed_features?.connection_rate;
-    const pd = event.observed_features?.port_diversity;
-
-    if (!isValidTrafficFeature(pr) || !isValidTrafficFeature(cr) || !isValidTrafficFeature(pd)) {
-      throw new Error(`Invalid observed_features on recovery event ${event.event_id}`);
-    }
-
-    return {
+    const observed = event.observed_features || {};
+    const recoveryObs = {
       event_id: event.event_id,
       processing_sequence: event.processing_sequence,
-      packet_rate: pr,
-      connection_rate: cr,
-      port_diversity: pd,
       detection_status: mapToRecoveryStatus(event.detector_status)
     };
+
+    for (const feature of CORE_FEATURES) {
+      const value = observed[feature];
+      if (!isValidTrafficFeature(value)) {
+        throw new Error(`Invalid observed_features on recovery event ${event.event_id}: ${feature} must be a finite non-negative number`);
+      }
+      recoveryObs[feature] = value;
+    }
+
+    for (const feature of OPTIONAL_FEATURES) {
+      const value = observed[feature];
+      if (value === undefined || value === null) {
+        // Unavailable historical feature - omit instead of inventing a fake 0
+        continue;
+      }
+      if (!isValidTrafficFeature(value)) {
+        throw new Error(`Invalid observed_features on recovery event ${event.event_id}: ${feature} must be a finite non-negative number`);
+      }
+      recoveryObs[feature] = value;
+    }
+
+    return recoveryObs;
   });
 };
 
@@ -590,12 +677,29 @@ const sendEngineCommand = (proc, message, expectedStage, timeoutMs = 30000) => {
 
 /**
  * Build duplicate response payload from an existing persisted SecurityEvent
+ * Now includes all 8 features.
  */
 const buildDuplicateResult = async (existingEvent) => {
   const isAnomaly = ['DDOS_LIKE', 'PORT_SCAN_LIKE', 'GENERAL_ANOMALY'].includes(existingEvent.detector_status);
   let existingAlert = await Alert.findOne({ event_id: existingEvent._id });
   if (isAnomaly && !existingAlert) {
     existingAlert = await Alert.create({ event_id: existingEvent._id });
+  }
+
+  const baselineStats = {};
+  for (const feature of ALL_FEATURES) {
+    const meanVal = existingEvent.rolling_baseline_means?.[feature];
+    const upperVal = existingEvent.thresholds_upper?.[feature];
+    const lowerVal = existingEvent.thresholds_lower?.[feature];
+    if (typeof meanVal === 'number' && Number.isFinite(meanVal)) {
+      baselineStats[`mean_${feature}`] = meanVal;
+    }
+    if (typeof upperVal === 'number' && Number.isFinite(upperVal)) {
+      baselineStats[`upper_threshold_${feature}`] = upperVal;
+    }
+    if (typeof lowerVal === 'number' && Number.isFinite(lowerVal)) {
+      baselineStats[`lower_threshold_${feature}`] = lowerVal;
+    }
   }
 
   return {
@@ -606,17 +710,7 @@ const buildDuplicateResult = async (existingEvent) => {
     detection_category: existingEvent.detection_category,
     detector_status: existingEvent.detector_status,
     severity: existingEvent.severity,
-    baseline_stats: {
-      mean_packet_rate: existingEvent.rolling_baseline_means.packet_rate,
-      mean_connection_rate: existingEvent.rolling_baseline_means.connection_rate,
-      mean_port_diversity: existingEvent.rolling_baseline_means.port_diversity,
-      upper_threshold_packet_rate: existingEvent.thresholds_upper.packet_rate,
-      upper_threshold_connection_rate: existingEvent.thresholds_upper.connection_rate,
-      upper_threshold_port_diversity: existingEvent.thresholds_upper.port_diversity,
-      lower_threshold_packet_rate: existingEvent.thresholds_lower.packet_rate,
-      lower_threshold_connection_rate: existingEvent.thresholds_lower.connection_rate,
-      lower_threshold_port_diversity: existingEvent.thresholds_lower.port_diversity
-    },
+    baseline_stats: baselineStats,
     persisted: true,
     alert_created: isAnomaly && !!existingAlert,
     duplicate: true,
@@ -638,18 +732,14 @@ const buildDuplicateResult = async (existingEvent) => {
 /**
  * Process a single event through the full PREPARE → PERSIST → COMMIT protocol
  * Serialized through enqueueEngineTask so only one observation is in flight at a time.
- * @param {Object} trafficFeatures - Raw traffic features (packet_rate, connection_rate, port_diversity)
+ * @param {Object} trafficFeatures - Raw traffic features (all 8 features)
  * @param {Object} metadata - Optional metadata (source_ip, destination_ip, protocol, traffic_source, idempotency_key, etc.)
  * @returns {Promise<Object>} Result with event_id, _id, processing_sequence, detector_status, duplicate, etc.
  */
 const processEventSequential = async (trafficFeatures, metadata = {}) => {
-  if (
-    !trafficFeatures ||
-    !isValidTrafficFeature(trafficFeatures.packet_rate) ||
-    !isValidTrafficFeature(trafficFeatures.connection_rate) ||
-    !isValidTrafficFeature(trafficFeatures.port_diversity)
-  ) {
-    throw new Error('Invalid traffic features: packet_rate, connection_rate, and port_diversity must be finite non-negative numbers');
+  const validation = validateTrafficFeatures(trafficFeatures);
+  if (!validation.valid) {
+    throw new Error(`Invalid traffic features: ${validation.feature} must be a finite non-negative number`);
   }
 
   return enqueueEngineTask(async () => {
@@ -678,14 +768,13 @@ const processEventSequential = async (trafficFeatures, metadata = {}) => {
     const processingSeq = String(seqNum);
     const eventTimestamp = metadata.timestamp ? new Date(metadata.timestamp) : new Date();
 
-    // Step 1: PREPARE
+    // Step 1: PREPARE - Send core features and any measured optional features
+    const observedFeaturesPayload = extractTrafficFeaturePayload(trafficFeatures);
     const prepareMsg = {
       cmd: 'PREPARE',
       event_id: eventId,
       processing_sequence: processingSeq,
-      packet_rate: trafficFeatures.packet_rate,
-      connection_rate: trafficFeatures.connection_rate,
-      port_diversity: trafficFeatures.port_diversity,
+      ...observedFeaturesPayload,
       timestamp: eventTimestamp.toISOString()
     };
 
@@ -697,24 +786,19 @@ const processEventSequential = async (trafficFeatures, metadata = {}) => {
     }
 
     const detectionStatus = prepareResponse.detection_result;
-    const baselineStats = prepareResponse.baseline_stats;
+    const baselineStats = prepareResponse.baseline_stats || {};
     const activeCfg = activeEngineConfig || await DetectionConfig.getDefault();
 
-    const stdDevs = {
-      packet_rate: Number.isFinite(baselineStats.stddev_packet_rate) ? baselineStats.stddev_packet_rate : 0,
-      connection_rate: Number.isFinite(baselineStats.stddev_connection_rate) ? baselineStats.stddev_connection_rate : 0,
-      port_diversity: Number.isFinite(baselineStats.stddev_port_diversity) ? baselineStats.stddev_port_diversity : 0
-    };
+    const rollingMeans = extractBaselineFeatureMap(baselineStats, 'mean_', true);
+    const stdDevs = extractBaselineFeatureMap(baselineStats, 'stddev_', true);
+    const thresholdsUpper = extractBaselineFeatureMap(baselineStats, 'upper_threshold_', true);
+    const thresholdsLower = extractBaselineFeatureMap(baselineStats, 'lower_threshold_', true);
+    const zScores = extractBaselineFeatureMap(baselineStats, 'z_score_', true);
 
-    const zScores = {
-      packet_rate: Number.isFinite(baselineStats.z_score_packet_rate) ? baselineStats.z_score_packet_rate : 0,
-      connection_rate: Number.isFinite(baselineStats.z_score_connection_rate) ? baselineStats.z_score_connection_rate : 0,
-      port_diversity: Number.isFinite(baselineStats.z_score_port_diversity) ? baselineStats.z_score_port_diversity : 0
-    };
-
+    const finiteZScores = Object.values(zScores).filter((v) => typeof v === 'number' && Number.isFinite(v));
     const maxZScore = Number.isFinite(baselineStats.max_z_score)
       ? baselineStats.max_z_score
-      : Math.max(Math.abs(zScores.packet_rate), Math.abs(zScores.connection_rate), Math.abs(zScores.port_diversity));
+      : (finiteZScores.length > 0 ? Math.max(...finiteZScores.map(Math.abs)) : 0);
 
     const correlatedFeatures = Array.isArray(prepareResponse.correlated_features) && prepareResponse.correlated_features.length > 0
       ? prepareResponse.correlated_features
@@ -746,27 +830,11 @@ const processEventSequential = async (trafficFeatures, metadata = {}) => {
         detector_status,
         severity: computedSeverity,
         traffic_source: metadata.traffic_source || 'real',
-        observed_features: {
-          packet_rate: trafficFeatures.packet_rate,
-          connection_rate: trafficFeatures.connection_rate,
-          port_diversity: trafficFeatures.port_diversity
-        },
-        rolling_baseline_means: {
-          packet_rate: baselineStats.mean_packet_rate,
-          connection_rate: baselineStats.mean_connection_rate,
-          port_diversity: baselineStats.mean_port_diversity
-        },
+        observed_features: observedFeaturesPayload,
+        rolling_baseline_means: rollingMeans,
         standard_deviations: stdDevs,
-        thresholds_upper: {
-          packet_rate: baselineStats.upper_threshold_packet_rate,
-          connection_rate: baselineStats.upper_threshold_connection_rate,
-          port_diversity: baselineStats.upper_threshold_port_diversity
-        },
-        thresholds_lower: {
-          packet_rate: baselineStats.lower_threshold_packet_rate,
-          connection_rate: baselineStats.lower_threshold_connection_rate,
-          port_diversity: baselineStats.lower_threshold_port_diversity
-        },
+        thresholds_upper: thresholdsUpper,
+        thresholds_lower: thresholdsLower,
         z_scores: zScores,
         max_z_score: maxZScore,
         correlated_features: correlatedFeatures,
@@ -832,28 +900,12 @@ const processEventSequential = async (trafficFeatures, metadata = {}) => {
           min_required: warmupReq,
           is_warmed_up: postWarmup >= warmupReq
         },
-        current_metrics: {
-          packet_rate: trafficFeatures.packet_rate,
-          connection_rate: trafficFeatures.connection_rate,
-          port_diversity: trafficFeatures.port_diversity
-        },
+        current_metrics: observedFeaturesPayload,
         current_baselines: {
-          means: {
-            packet_rate: baselineStats.mean_packet_rate,
-            connection_rate: baselineStats.mean_connection_rate,
-            port_diversity: baselineStats.mean_port_diversity
-          },
+          means: rollingMeans,
           std_devs: stdDevs,
-          upper_thresholds: {
-            packet_rate: baselineStats.upper_threshold_packet_rate,
-            connection_rate: baselineStats.upper_threshold_connection_rate,
-            port_diversity: baselineStats.upper_threshold_port_diversity
-          },
-          lower_thresholds: {
-            packet_rate: baselineStats.lower_threshold_packet_rate,
-            connection_rate: baselineStats.lower_threshold_connection_rate,
-            port_diversity: baselineStats.lower_threshold_port_diversity
-          }
+          upper_thresholds: thresholdsUpper,
+          lower_thresholds: thresholdsLower
         }
       });
     } catch (telemetryErr) {
@@ -990,25 +1042,18 @@ const processTrafficBatch = async (req, res, next) => {
     for (let idx = 0; idx < events.length; idx++) {
       const trafficFeatures = events[idx];
       // Validate required traffic features (0 is valid; negative/NaN/missing rejected)
-      if (
-        !isValidTrafficFeature(trafficFeatures.packet_rate) ||
-        !isValidTrafficFeature(trafficFeatures.connection_rate) ||
-        !isValidTrafficFeature(trafficFeatures.port_diversity)
-      ) {
+      const validation = validateTrafficFeatures(trafficFeatures);
+      if (!validation.valid) {
         results.push({
           success: false,
-          error: 'Missing or invalid traffic features: packet_rate, connection_rate, port_diversity must be finite non-negative numbers'
+          error: `Missing or invalid traffic feature: ${validation.feature} must be a finite non-negative number`
         });
         errorCount++;
         continue;
       }
 
       try {
-        const result = await processEventSequential({
-          packet_rate: trafficFeatures.packet_rate,
-          connection_rate: trafficFeatures.connection_rate,
-          port_diversity: trafficFeatures.port_diversity
-        }, {
+        const result = await processEventSequential(extractTrafficFeaturePayload(trafficFeatures), {
           engine_version: engine_version || '1.0.0',
           traffic_source: trafficFeatures.traffic_source || traffic_source,
           source_ip: trafficFeatures.source_ip,
@@ -1056,7 +1101,7 @@ const processTrafficBatch = async (req, res, next) => {
 /**
  * POST /ingest/traffic
  * New endpoint for traffic ingestion with X-Engine-Secret authentication
- * Validates raw traffic features (packet_rate, connection_rate, port_diversity)
+ * Validates raw traffic features (all 8 features)
  * Rejects client-supplied event_id, processing_sequence, detector_status, and detection_category
  * Calls processEventSequential for every submitted traffic event
  * Persists results to MongoDB and creates alerts only for anomaly statuses
@@ -1089,14 +1134,11 @@ const processTrafficBatchV2 = async (req, res, next) => {
     for (let idx = 0; idx < events.length; idx++) {
       const trafficFeatures = events[idx];
       // Validate required traffic features (0 is valid; negative/NaN/missing rejected)
-      if (
-        !isValidTrafficFeature(trafficFeatures.packet_rate) ||
-        !isValidTrafficFeature(trafficFeatures.connection_rate) ||
-        !isValidTrafficFeature(trafficFeatures.port_diversity)
-      ) {
+      const validation = validateTrafficFeatures(trafficFeatures);
+      if (!validation.valid) {
         results.push({
           success: false,
-          error: 'Missing or invalid traffic features: packet_rate, connection_rate, port_diversity must be finite non-negative numbers'
+          error: `Missing or invalid traffic feature: ${validation.feature} must be a finite non-negative number`
         });
         errorCount++;
         continue;
@@ -1119,11 +1161,7 @@ const processTrafficBatchV2 = async (req, res, next) => {
 
       try {
         // Process through C++ engine protocol - uses atomic sequence counter & mutex
-        const result = await processEventSequential({
-          packet_rate: trafficFeatures.packet_rate,
-          connection_rate: trafficFeatures.connection_rate,
-          port_diversity: trafficFeatures.port_diversity
-        }, {
+        const result = await processEventSequential(extractTrafficFeaturePayload(trafficFeatures), {
           engine_version: engine_version || '2.0.0',
           traffic_source: trafficFeatures.traffic_source || traffic_source,
           source_ip: trafficFeatures.source_ip,
@@ -1403,11 +1441,7 @@ const recoverAlerts = async (req, res, next) => {
     const recoveryObservations = await buildRecoveryObservations();
     const recoveryMap = new Map();
     recoveryObservations.forEach(obs => {
-      recoveryMap.set(obs.processing_sequence, {
-        packet_rate: obs.packet_rate,
-        connection_rate: obs.connection_rate,
-        port_diversity: obs.port_diversity
-      });
+      recoveryMap.set(obs.processing_sequence, extractTrafficFeaturePayload(obs));
     });
 
     let recoveredCount = 0;

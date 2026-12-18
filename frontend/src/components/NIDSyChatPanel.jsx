@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, useCallback, useContext } from 'react';
+import { useEffect, useRef, useState, useCallback, useContext, useMemo } from 'react';
 import NIDSyCharacter from './NIDSyCharacter';
 import './NIDSyCharacter.css';
 import { NIDSyContext } from '../context/NIDSyContext';
+import api, { alertsApi } from '../lib/api';
 
 /**
  * NIDSy Chat Panel - Sliding panel for interacting with NIDSy
@@ -30,6 +31,61 @@ function NIDSyChatPanel() {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showQuickPrompts, setShowQuickPrompts] = useState(true);
+  const [criticalAlertsData, setCriticalAlertsData] = useState([]);
+  const [isLoadingCriticalAlerts, setIsLoadingCriticalAlerts] = useState(false);
+
+  // Fetch critical alerts from API (all statuses, not just 'new') for chat awareness
+  const fetchCriticalAlerts = useCallback(async () => {
+    setIsLoadingCriticalAlerts(true);
+    try {
+      const response = await alertsApi.getAlerts({
+        limit: 50,
+        severity: 'critical' // No status filter - get ALL critical alerts
+      });
+      // API returns { success: true, data: { alerts: [...], ... } }
+      const alerts = response.data?.data?.alerts || [];
+      setCriticalAlertsData(alerts);
+    } catch (error) {
+      console.warn('NIDSy Chat: Failed to fetch critical alerts', error);
+      setCriticalAlertsData([]);
+    } finally {
+      setIsLoadingCriticalAlerts(false);
+    }
+  }, []);
+
+  // Fetch on mount and when chat opens
+  useEffect(() => {
+    fetchCriticalAlerts();
+  }, [fetchCriticalAlerts]);
+
+  // Also refetch periodically when chat is open
+  useEffect(() => {
+    if (!state.isChatOpen) return;
+    const interval = setInterval(fetchCriticalAlerts, 30000); // Every 30 seconds
+    return () => clearInterval(interval);
+  }, [state.isChatOpen, fetchCriticalAlerts]);
+
+  // Extract critical alerts with full event data from API-fetched data (includes all statuses)
+  const criticalAlerts = useMemo(() => {
+    return criticalAlertsData
+      .map(a => ({
+        alertId: a._id,
+        eventId: a.event_id?.event_id,
+        status: a.status,
+        createdAt: a.createdAt,
+        acknowledgedBy: a.acknowledged_by,
+        acknowledgedAt: a.acknowledged_at,
+        severity: a.event_id?.severity,
+        detectionCategory: a.event_id?.detection_category,
+        detectorStatus: a.event_id?.detector_status,
+        sourceIp: a.event_id?.source_ip,
+        destinationIp: a.event_id?.destination_ip,
+        timestamp: a.event_id?.timestamp,
+        detectionExplanation: a.event_id?.detection_explanation,
+        maxZScore: a.event_id?.max_z_score,
+        correlatedFeatures: a.event_id?.correlated_features,
+      }));
+  }, [criticalAlertsData]);
 
   // Quick action prompts based on current context
   const quickPrompts = [
@@ -85,8 +141,25 @@ function NIDSyChatPanel() {
 
     // Critical alerts
     if (msg.includes('critical') || msg.includes('alert') || msg.includes('emergency')) {
-      if (state.activeCriticalCount > 0) {
-        return `🚨 There are **${state.activeCriticalCount} critical alert${state.activeCriticalCount !== 1 ? 's' : ''}** requiring immediate attention. I recommend checking the Alerts page for details and initiating incident response procedures.`;
+      if (criticalAlerts.length > 0) {
+        const latest = criticalAlerts[0];
+        const details = [
+          `🚨 **${criticalAlerts.length} critical alert${criticalAlerts.length !== 1 ? 's' : ''}** requiring immediate attention.`,
+          '',
+          `**Latest Critical Alert:**`,
+          `- **Event ID:** ${latest.eventId || 'N/A'}`,
+          `- **Alert ID:** ${latest.alertId || 'N/A'}`,
+          `- **Status:** ${latest.status || 'new'}`,
+          `- **Type:** ${latest.detectionCategory ? latest.detectionCategory.join(', ') : latest.detectorStatus || 'Unknown'}`,
+          `- **Source:** ${latest.sourceIp || 'N/A'} → ${latest.destinationIp || 'N/A'}`,
+          `- **Time:** ${latest.timestamp ? new Date(latest.timestamp).toLocaleString() : 'N/A'}`,
+          `- **Explanation:** ${latest.detectionExplanation || 'No details available'}`,
+          `- **Max Z-Score:** ${latest.maxZScore !== undefined ? latest.maxZScore.toFixed(1) : 'N/A'}`,
+          `- **Correlated Features:** ${latest.correlatedFeatures?.join(', ') || 'None'}`,
+          '',
+          'I recommend checking the **Alerts** page for full details and initiating incident response procedures.',
+        ].join('\n');
+        return details;
       }
       return 'No critical alerts at this time. All systems are stable.';
     }
@@ -165,7 +238,7 @@ Want me to navigate you to the Configuration page?`;
 
     // Default response
     return `I understand you're asking about "${userMessage}". As your security companion, I can help with alert investigation, threat monitoring, configuration, and analytics. Try one of the quick prompts below, or visit the relevant page from the sidebar for detailed data.`;
-  }, [state.activeCriticalCount, state.activeWarningCount, state.engineHealth]);
+  }, [criticalAlerts, state.activeWarningCount, state.engineHealth]);
 
   // Simulate NIDSy typing and responding
   useEffect(() => {

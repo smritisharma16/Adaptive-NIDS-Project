@@ -27,6 +27,9 @@ private:
     }
 
 public:
+    // Default constructor for use in std::array
+    RollingBaseline() : window_size(60) {}
+
     explicit RollingBaseline(size_t window)
         : window_size(window) {
         if (window_size == 0) {
@@ -87,7 +90,8 @@ public:
         double m = 0.0;
         double m2 = 0.0;
         computeWelford(m, m2);
-        return std::sqrt(m2 / static_cast<double>(values.size() - 1));
+        // S1: Population standard deviation uses N, not N - 1.
+        return std::sqrt(m2 / static_cast<double>(values.size()));
     }
 
     double effectiveStandardDeviation(double epsilon) const {
@@ -117,7 +121,8 @@ public:
             throw std::invalid_argument("k must be finite and non-negative");
         }
         double threshold = mean() - k * effectiveStandardDeviation(epsilon);
-        return threshold > 0 ? threshold : 0.0;
+        // S3: Keep the symmetric lower threshold; negative values remain meaningful.
+        return threshold;
     }
 
     double zScore(double value, double epsilon) const {
@@ -128,7 +133,8 @@ public:
         if (denom <= 0.0) {
             return 0.0;
         }
-        return (value - mean()) / denom;
+        // S2: The detector's anomaly magnitude is the absolute standardized distance.
+        return std::abs(value - mean()) / denom;
     }
 
     double median() const {
@@ -143,6 +149,17 @@ public:
         }
         return 0.5 * (sorted[n / 2 - 1] + sorted[n / 2]);
     }
+
+    // Getters for snapshot/restore functionality
+    const std::vector<double>& getValues() const { return values; }
+    double getM2() const {
+        double m = 0.0;
+        double m2 = 0.0;
+        computeWelford(m, m2);
+        return m2;
+    }
+    size_t getCount() const { return values.size(); }
+    size_t getWindowSize() const { return window_size; }
 };
 
 #endif

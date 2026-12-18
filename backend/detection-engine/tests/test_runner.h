@@ -68,6 +68,10 @@ public:
     void printResult() const {
         std::cout << "Test Results: " << passed << " passed, " << failed << " failed" << std::endl;
     }
+
+    void summary() const {
+        std::cout << "Summary: " << passed << " tests passed, " << failed << " tests failed" << std::endl;
+    }
 };
 
 #endif

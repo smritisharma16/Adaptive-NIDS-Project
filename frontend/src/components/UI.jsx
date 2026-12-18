@@ -11,12 +11,12 @@ export function StatCard({
   className = ''
 }) {
   const iconColors = {
-    primary: 'text-primary-700 bg-primary-50 border border-primary-100',
-    secondary: 'text-secondary-600 bg-secondary-50 border border-secondary-100',
-    warning: 'text-warning-600 bg-warning-50 border border-warning-100',
-    danger: 'text-danger-600 bg-danger-50 border border-danger-100',
-    success: 'text-success-600 bg-success-50 border border-success-100',
-    muted: 'text-text-secondary bg-surface-200 border border-surface-300',
+    primary: 'nidsy-icon-primary',
+    secondary: 'nidsy-icon-secondary',
+    warning: 'nidsy-icon-warning',
+    danger: 'nidsy-icon-danger',
+    success: 'nidsy-icon-success',
+    muted: 'nidsy-icon-muted',
   }
 
   return (
@@ -110,7 +110,7 @@ export function AuthRequiredCard({ title, description, onSignIn }) {
     <div className="card border-l-4 border-l-primary-700">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-primary-50 text-primary-700 flex-shrink-0">
+          <div className="p-2 rounded-lg nidsy-icon-primary flex-shrink-0">
             <Lock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>

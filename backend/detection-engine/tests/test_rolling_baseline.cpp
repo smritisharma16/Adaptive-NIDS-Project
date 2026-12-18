@@ -76,7 +76,7 @@ int main() {
         runner.ASSERT_NEAR("stddev_one_sample_returns_0", 0.0, rb.standardDeviation());
     }
 
-    // stddev_is_sample_n_minus_1: {2,4,4,4,5,5,7,9} -> 2.13809 (N-1 denominator)
+    // S1: population standard deviation for this set is sqrt(32/8) = 2.
     {
         RollingBaseline rb(20);
         rb.addObservation(2);
@@ -87,17 +87,7 @@ int main() {
         rb.addObservation(5);
         rb.addObservation(7);
         rb.addObservation(9);
-        // Sample stddev = sqrt(36.5/7) = sqrt(5.2142857) = 2.283...
-        // Wait, let me recompute: mean = 40/8 = 5
-        // (2-5)^2 = 9
-        // (4-5)^2 = 1 (three times) = 3
-        // (5-5)^2 = 0 (two times) = 0
-        // (7-5)^2 = 4
-        // (9-5)^2 = 16
-        // Sum = 9+3+0+4+16 = 32
-        // Sample variance = 32/7 = 4.5714...
-        // Sample stddev = sqrt(4.5714) = 2.13809
-        runner.ASSERT_NEAR("stddev_is_sample_n_minus_1", 2.13809, rb.standardDeviation(), 0.001);
+        runner.ASSERT_NEAR("stddev_population_n", 2.0, rb.standardDeviation(), 0.001);
     }
 
     // window_eviction_order
@@ -127,21 +117,17 @@ int main() {
     {
         RollingBaseline rb(10);
         for (int i = 1; i <= 5; i++) rb.addObservation(i * 10.0); // 10,20,30,40,50
-        // mean = 30, stddev = sqrt((400+100+0+100+400)/4) = sqrt(1000/4) = sqrt(250) = 15.811
-        // k=2 -> upper = 30 + 2*15.811 = 61.622
-        runner.ASSERT_NEAR("upperThreshold_known_values", 61.622, rb.upperThreshold(2.0), 0.01);
+        runner.ASSERT_NEAR("upperThreshold_known_values", 30.0 + 2.0 * std::sqrt(200.0), rb.upperThreshold(2.0), 0.01);
     }
 
     // lowerThreshold_known_values
     {
         RollingBaseline rb(10);
         for (int i = 1; i <= 5; i++) rb.addObservation(i * 10.0); // 10,20,30,40,50
-        // mean = 30, stddev = 15.811
-        // k=2 -> lower = 30 - 2*15.811 = -1.622 -> clamped to 0
-        runner.ASSERT_NEAR("lowerThreshold_known_values", 0.0, rb.lowerThreshold(2.0), 0.01);
+        runner.ASSERT_NEAR("lowerThreshold_known_values", 30.0 - 2.0 * std::sqrt(200.0), rb.lowerThreshold(2.0), 0.01);
     }
 
-    // lowerThreshold_clamps_at_zero (large k)
+    // S3: lower thresholds are not clamped at zero.
     {
         RollingBaseline rb(10);
         rb.addObservation(10);
@@ -150,13 +136,10 @@ int main() {
         // k=100 -> lower = 10 - 100*0 = 10
         runner.ASSERT_NEAR("lowerThreshold_clamps_at_zero_stddev0", 10.0, rb.lowerThreshold(100.0), 0.01);
 
-        // With non-zero stddev
         RollingBaseline rb2(10);
         rb2.addObservation(10);
         rb2.addObservation(20);
-        // mean = 15, stddev = 7.071
-        // k=100 -> lower = 15 - 707.1 = -692.1 -> clamped to 0
-        runner.ASSERT_NEAR("lowerThreshold_clamps_at_zero", 0.0, rb2.lowerThreshold(100.0), 0.01);
+        runner.ASSERT_NEAR("lowerThreshold_not_clamped_at_zero", 15.0 - 100.0 * std::sqrt(25.0), rb2.lowerThreshold(100.0), 0.01);
     }
 
     // upperThreshold_negative_k_throws

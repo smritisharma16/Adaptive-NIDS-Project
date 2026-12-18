@@ -79,7 +79,7 @@ function LayoutContent() {
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-40 theme-backdrop lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -93,8 +93,8 @@ function LayoutContent() {
       >
         <div className="flex flex-col h-full">
           <div className="flex items-center gap-3 px-5 py-4 border-b border-surface-200">
-            <div className="p-2 rounded-lg bg-primary-50 border border-primary-100">
-              <Shield className="w-6 h-6 text-primary-700" aria-hidden="true" />
+            <div className="p-2 rounded-lg nidsy-icon-badge">
+              <Shield className="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
             </div>
             <div>
               <span className="block text-base font-bold text-text-primary tracking-tight">Cloud IDS</span>
@@ -199,8 +199,8 @@ function LayoutContent() {
                     aria-haspopup="true"
                     aria-label="User menu"
                   >
-                    <div className="w-6 h-6 rounded-md bg-primary-50 flex items-center justify-center">
-                      <User className="w-3.5 h-3.5 text-primary-700" aria-hidden="true" />
+                    <div className="w-6 h-6 rounded-md nidsy-icon-badge flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-primary-700 dark:text-primary-300" aria-hidden="true" />
                     </div>
                     <span className="hidden sm:block text-xs font-medium text-text-primary">
                       {user?.username}

@@ -1,11 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useTheme } from '../context/ThemeContext'
 import { StatCard, ErrorMessage, EmptyState } from '../components/UI'
 import { analyticsApi, configApi } from '../lib/api'
 import { Cpu, Activity, Shield, AlertTriangle, RefreshCw } from 'lucide-react'
 
 export default function DetectionEngine() {
-  const { theme } = useTheme()
   const [featureStats, setFeatureStats] = useState(null)
   const [summary, setSummary] = useState(null)
   const [config, setConfig] = useState(null)

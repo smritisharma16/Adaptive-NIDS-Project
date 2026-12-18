@@ -18,7 +18,7 @@ export function EventRow({ event, onClick, isSelected = false }) {
       onClick={onClick}
       className={classNames(
         'border-b border-surface-200 hover:bg-surface-50 transition-colors duration-150 cursor-pointer',
-        isSelected && 'bg-primary-50',
+        isSelected && 'nidsy-highlight-primary',
       )}
     >
       <td className="px-4 py-3 text-xs font-mono text-text-primary whitespace-nowrap">
@@ -66,7 +66,7 @@ export function AlertRow({ alert, onStatusChange, onSelect, isSelected = false }
     <tr
       className={classNames(
         'border-b border-surface-200 hover:bg-surface-50 transition-colors duration-150',
-        isSelected && 'bg-primary-50/40',
+        isSelected && 'nidsy-highlight-primary',
       )}
     >
       <td className="px-4 py-3 font-mono text-xs text-text-muted whitespace-nowrap">

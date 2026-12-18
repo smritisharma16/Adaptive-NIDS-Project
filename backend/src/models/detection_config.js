@@ -52,7 +52,16 @@ const DetectionConfigSchema = new mongoose.Schema({
   },
   desired_traffic_mode: {
     type: String,
-    enum: ['normal', 'ddos_simulation', 'port_scan_simulation'],
+    enum: [
+      'normal',
+      'ddos_simulation',
+      'port_scan_simulation',
+      'general_anomaly',
+      'warmup_batch',
+      'mixed_attack',
+      'stealth_scan',
+      'volumetric_ddos'
+    ],
     default: 'normal'
   }
 }, { timestamps: true });
@@ -68,7 +77,7 @@ DetectionConfigSchema.statics.getDefault = async function() {
     {
       upsert: true,
       new: true,
-      filters: true
+      runValidators: true
     }
   );
   return result;
@@ -143,8 +152,18 @@ DetectionConfigSchema.statics.validateUpdate = function(payload = {}, currentCon
   }
 
   if (payload.desired_traffic_mode !== undefined) {
-    if (!['normal', 'ddos_simulation', 'port_scan_simulation'].includes(payload.desired_traffic_mode)) {
-      errors.push('desired_traffic_mode must be one of: normal, ddos_simulation, port_scan_simulation');
+    const validModes = [
+      'normal',
+      'ddos_simulation',
+      'port_scan_simulation',
+      'general_anomaly',
+      'warmup_batch',
+      'mixed_attack',
+      'stealth_scan',
+      'volumetric_ddos'
+    ];
+    if (!validModes.includes(payload.desired_traffic_mode)) {
+      errors.push('desired_traffic_mode must be one of: ' + validModes.join(', '));
     } else {
       next.desired_traffic_mode = payload.desired_traffic_mode;
     }

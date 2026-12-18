@@ -24,28 +24,53 @@ const EngineTelemetrySchema = new mongoose.Schema({
   current_metrics: {
     packet_rate: { type: Number },
     connection_rate: { type: Number },
-    port_diversity: { type: Number }
+    port_diversity: { type: Number },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   current_baselines: {
     means: {
       packet_rate: { type: Number },
       connection_rate: { type: Number },
-      port_diversity: { type: Number }
+      port_diversity: { type: Number },
+      byte_rate: { type: Number },
+      source_ip_diversity: { type: Number },
+      repeated_connection_attempts: { type: Number },
+      avg_packet_size: { type: Number },
+      protocol_distribution: { type: Number }
     },
     std_devs: {
       packet_rate: { type: Number },
       connection_rate: { type: Number },
-      port_diversity: { type: Number }
+      port_diversity: { type: Number },
+      byte_rate: { type: Number },
+      source_ip_diversity: { type: Number },
+      repeated_connection_attempts: { type: Number },
+      avg_packet_size: { type: Number },
+      protocol_distribution: { type: Number }
     },
     upper_thresholds: {
       packet_rate: { type: Number },
       connection_rate: { type: Number },
-      port_diversity: { type: Number }
+      port_diversity: { type: Number },
+      byte_rate: { type: Number },
+      source_ip_diversity: { type: Number },
+      repeated_connection_attempts: { type: Number },
+      avg_packet_size: { type: Number },
+      protocol_distribution: { type: Number }
     },
     lower_thresholds: {
       packet_rate: { type: Number },
       connection_rate: { type: Number },
-      port_diversity: { type: Number }
+      port_diversity: { type: Number },
+      byte_rate: { type: Number },
+      source_ip_diversity: { type: Number },
+      repeated_connection_attempts: { type: Number },
+      avg_packet_size: { type: Number },
+      protocol_distribution: { type: Number }
     }
   }
 }, { timestamps: true });

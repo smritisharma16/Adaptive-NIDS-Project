@@ -1,6 +1,5 @@
 import React from 'react'
 import { X } from 'lucide-react'
-import { useTheme } from '../context/ThemeContext'
 import {
   formatDate,
   getDetectorStatusBadgeClass,
@@ -32,7 +31,7 @@ export default function EventDetailDrawer({ event, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/35"
+      className="fixed inset-0 z-50 flex justify-end theme-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-detail-title"
@@ -71,8 +70,8 @@ export default function EventDetailDrawer({ event, onClose }) {
         </div>
 
         {isAnomaly && (
-          <div className="rounded-lg border-l-4 border-l-primary-700 bg-primary-50 border border-primary-100 p-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary-700 mb-1">
+          <div className="classification-reason">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary-700 mb-1 dark:text-primary-300">
               Classification Reason
             </p>
             <p className="text-sm font-medium text-text-primary mb-1">
@@ -127,7 +126,7 @@ export default function EventDetailDrawer({ event, onClose }) {
                   const exceeded = Number.isFinite(obs) && Number.isFinite(upper) && upper > 0 && obs > upper
                   const isTriggering = triggeringFeature && triggeringFeature.key === key
                   return (
-                    <tr key={key} className={isTriggering ? 'bg-primary-50/40' : ''}>
+                    <tr key={key} className={isTriggering ? 'nidsy-highlight-primary' : ''}>
                       <td className={`text-xs font-medium text-text-primary ${isTriggering ? 'font-semibold' : ''}`}>{label}</td>
                       <td className={`text-xs font-mono ${exceeded ? 'text-danger-600 font-semibold' : ''} ${isTriggering ? 'font-semibold' : ''}`}>
                         {obs !== undefined ? Number(obs).toFixed(2) : '-'}

@@ -5,6 +5,18 @@ const DETECTOR_STATUSES = ['WARMUP', 'NORMAL', 'DDOS_LIKE', 'PORT_SCAN_LIKE', 'G
 // Anomaly statuses for recovery API (excludes WARMUP and NORMAL)
 const ANOMALY_STATUSES = ['DDOS_LIKE', 'PORT_SCAN_LIKE', 'GENERAL_ANOMALY'];
 
+// All 8 feature names (must match C++ TrafficFeatures::featureName)
+const FEATURE_NAMES = [
+  'packet_rate',
+  'connection_rate',
+  'port_diversity',
+  'byte_rate',
+  'source_ip_diversity',
+  'repeated_connection_attempts',
+  'avg_packet_size',
+  'protocol_distribution'
+];
+
 const SecurityEventSchema = new mongoose.Schema({
   event_id: {
     type: String,
@@ -83,36 +95,66 @@ const SecurityEventSchema = new mongoose.Schema({
     index: true
   },
 
-  // Feature values and baselines
+  // Feature values and baselines (core 3 features required; 5 extended features optional when absent)
   observed_features: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   rolling_baseline_means: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   standard_deviations: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   thresholds_upper: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   thresholds_lower: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   z_scores: {
     packet_rate: { type: Number, required: true },
     connection_rate: { type: Number, required: true },
-    port_diversity: { type: Number, required: true }
+    port_diversity: { type: Number, required: true },
+    byte_rate: { type: Number },
+    source_ip_diversity: { type: Number },
+    repeated_connection_attempts: { type: Number },
+    avg_packet_size: { type: Number },
+    protocol_distribution: { type: Number }
   },
   max_z_score: {
     type: Number,
@@ -120,7 +162,7 @@ const SecurityEventSchema = new mongoose.Schema({
   },
   correlated_features: [{
     type: String,
-    enum: ['packet_rate', 'connection_rate', 'port_diversity']
+    enum: FEATURE_NAMES
   }],
 
   // Human-readable explanation
@@ -147,3 +189,4 @@ const SecurityEvent = mongoose.model('SecurityEvent', SecurityEventSchema);
 module.exports = SecurityEvent;
 module.exports.DETECTOR_STATUSES = DETECTOR_STATUSES;
 module.exports.ANOMALY_STATUSES = ANOMALY_STATUSES;
+module.exports.FEATURE_NAMES = FEATURE_NAMES;

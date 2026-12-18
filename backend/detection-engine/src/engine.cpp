@@ -1,7 +1,7 @@
 /**
  * Persistent Detection Engine Main
  *
- * Implements the PREPARE → PERSIST → COMMIT → ACK → COMPLETED sequential processing protocol
+ * Implements the PREPARE -> PERSIST -> COMMIT -> ACK -> COMPLETED sequential processing protocol
  * Each observation is processed in order, with state persisted to MongoDB after each step.
  */
 
@@ -20,6 +20,7 @@
 #include <cmath>
 #include <limits>
 #include <algorithm>
+#include <cctype>
 #include <stdexcept>
 #include "detector.h"
 
@@ -47,8 +48,7 @@ std::string escapeJson(const std::string& s) {
 }
 
 std::string doubleToJson(double d) {
-    if (std::isnan(d)) return "null";
-    if (std::isinf(d)) return d > 0 ? "null" : "null";
+    if (!std::isfinite(d)) return "null";
     std::ostringstream o;
     o << std::setprecision(15) << d;
     return o.str();
@@ -67,14 +67,13 @@ std::string statusToString(DetectionStatus s) {
 }
 
 struct EngineCliConfig {
-    double k_factor = 2.0;
+    double k_factor = 3.0;
     size_t window_size = 30;
     size_t warmup_observations = 30;
-    double epsilon = 0.001;
+    double epsilon = 1.0;
 };
 
 size_t parsePositiveSizeT(const std::string& raw, const char* field_name) {
-    // Trim surrounding whitespace
     size_t start = raw.find_first_not_of(" \t\r\n");
     size_t end = raw.find_last_not_of(" \t\r\n");
     if (start == std::string::npos) {
@@ -89,6 +88,24 @@ size_t parsePositiveSizeT(const std::string& raw, const char* field_name) {
         throw std::invalid_argument(std::string(field_name) + " must be greater than zero");
     }
     return static_cast<size_t>(val);
+}
+
+bool tryParseStrictDouble(const std::string& raw, double& outVal) {
+    size_t start = raw.find_first_not_of(" \t\r\n");
+    size_t end = raw.find_last_not_of(" \t\r\n");
+    if (start == std::string::npos) return false;
+    std::string trimmed = raw.substr(start, end - start + 1);
+    if (trimmed.empty() || trimmed == "null") return false;
+    try {
+        size_t consumed = 0;
+        double val = std::stod(trimmed, &consumed);
+        if (consumed != trimmed.size()) return false;
+        if (!std::isfinite(val)) return false;
+        outVal = val;
+        return true;
+    } catch (...) {
+        return false;
+    }
 }
 
 // Parse command line arguments (--k=, --window=, --warmup=, --epsilon=)
@@ -133,7 +150,7 @@ std::string extractJsonString(const std::string& json, const std::string& key) {
     return "";
 }
 
-// Helper to extract number value from JSON
+// Helper to extract raw JSON token for a numeric/null field
 std::string extractJsonNumber(const std::string& json, const std::string& key) {
     std::string pattern = "\"" + key + "\":";
     size_t pos = json.find(pattern);
@@ -141,10 +158,10 @@ std::string extractJsonNumber(const std::string& json, const std::string& key) {
         pos += pattern.length();
         while (pos < json.length() && (json[pos] == ' ' || json[pos] == '\t')) pos++;
         size_t end = json.find_first_of(",}]", pos);
-        if (end != std::string::npos) {
-            return json.substr(pos, end - pos);
-        }
-        return json.substr(pos);
+        std::string token = (end != std::string::npos) ? json.substr(pos, end - pos) : json.substr(pos);
+        size_t last = token.find_last_not_of(" \t\r\n");
+        if (last == std::string::npos) return "";
+        return token.substr(0, last + 1);
     }
     return "";
 }
@@ -161,6 +178,11 @@ DetectionStatus parseDetectionStatus(const std::string& statusStr) {
 
 // Helper to extract array of recovery observations (fails closed on malformed entries)
 std::vector<RecoveryObservation> extractRecoveryObservations(const std::string& json) {
+    static const char* feature_keys[8] = {
+        "packet_rate", "connection_rate", "port_diversity", "byte_rate",
+        "source_ip_diversity", "repeated_connection_attempts", "avg_packet_size", "protocol_distribution"
+    };
+
     std::vector<RecoveryObservation> observations;
     size_t keyPos = json.find("\"observations\"");
     if (keyPos == std::string::npos) return observations;
@@ -206,16 +228,27 @@ std::vector<RecoveryObservation> extractRecoveryObservations(const std::string& 
                 RecoveryObservation obs;
                 obs.event_id = extractJsonString(currentObj, "event_id");
                 obs.processing_sequence = extractJsonString(currentObj, "processing_sequence");
-                std::string pr_str = extractJsonNumber(currentObj, "packet_rate");
-                std::string cr_str = extractJsonNumber(currentObj, "connection_rate");
-                std::string pd_str = extractJsonNumber(currentObj, "port_diversity");
-                std::string status_str = extractJsonString(currentObj, "detection_status");
-                if (pr_str.empty() || cr_str.empty() || pd_str.empty()) {
-                    throw std::runtime_error("Missing numeric feature in recovery observation");
+
+                for (size_t i = 0; i < 8; i++) {
+                    std::string tok = extractJsonNumber(currentObj, feature_keys[i]);
+                    bool isCore = (i < 3);
+                    if (tok.empty() || tok == "null") {
+                        if (isCore) {
+                            throw std::runtime_error(std::string("Missing numeric feature in recovery observation: ") + feature_keys[i]);
+                        }
+                        obs.has_feature[i] = false;
+                        obs.features[i] = 0.0;
+                    } else {
+                        double val = 0.0;
+                        if (!tryParseStrictDouble(tok, val) || val < 0) {
+                            throw std::runtime_error(std::string("Invalid numeric feature in recovery observation: ") + feature_keys[i]);
+                        }
+                        obs.has_feature[i] = true;
+                        obs.features[i] = val;
+                    }
                 }
-                obs.packet_rate = std::stod(pr_str);
-                obs.connection_rate = std::stod(cr_str);
-                obs.port_diversity = std::stod(pd_str);
+
+                std::string status_str = extractJsonString(currentObj, "detection_status");
                 obs.detection_status = parseDetectionStatus(status_str);
                 observations.push_back(obs);
                 currentObj.clear();
@@ -251,23 +284,36 @@ void sendPrepared(const std::string& event_id, const std::string& processing_seq
              << ",\"event_id\":\"" << escapeJson(event_id) << "\""
              << ",\"processing_sequence\":\"" << escapeJson(processing_sequence) << "\""
              << ",\"detection_result\":\"" << statusToString(result.status) << "\""
-             << ",\"baseline_stats\":{"
-             << "\"mean_packet_rate\":" << doubleToJson(result.mean_packet_rate) << ","
-             << "\"mean_connection_rate\":" << doubleToJson(result.mean_connection_rate) << ","
-             << "\"mean_port_diversity\":" << doubleToJson(result.mean_port_diversity) << ","
-             << "\"stddev_packet_rate\":" << doubleToJson(result.stddev_packet_rate) << ","
-             << "\"stddev_connection_rate\":" << doubleToJson(result.stddev_connection_rate) << ","
-             << "\"stddev_port_diversity\":" << doubleToJson(result.stddev_port_diversity) << ","
-             << "\"upper_threshold_packet_rate\":" << doubleToJson(result.upper_threshold_packet_rate) << ","
-             << "\"upper_threshold_connection_rate\":" << doubleToJson(result.upper_threshold_connection_rate) << ","
-             << "\"upper_threshold_port_diversity\":" << doubleToJson(result.upper_threshold_port_diversity) << ","
-             << "\"lower_threshold_packet_rate\":" << doubleToJson(result.lower_threshold_packet_rate) << ","
-             << "\"lower_threshold_connection_rate\":" << doubleToJson(result.lower_threshold_connection_rate) << ","
-             << "\"lower_threshold_port_diversity\":" << doubleToJson(result.lower_threshold_port_diversity) << ","
-             << "\"z_score_packet_rate\":" << doubleToJson(result.z_score_packet_rate) << ","
-             << "\"z_score_connection_rate\":" << doubleToJson(result.z_score_connection_rate) << ","
-             << "\"z_score_port_diversity\":" << doubleToJson(result.z_score_port_diversity) << ","
-             << "\"max_z_score\":" << doubleToJson(result.max_z_score) << ","
+             << ",\"baseline_stats\":{";
+
+    const char* feature_names[8] = {
+        "packet_rate", "connection_rate", "port_diversity", "byte_rate",
+        "source_ip_diversity", "repeated_connection_attempts", "avg_packet_size", "protocol_distribution"
+    };
+
+    for (int i = 0; i < 8; i++) {
+        if (i > 0) response << ",";
+        response << "\"mean_" << feature_names[i] << "\":"
+                 << (result.has_stats[i] ? doubleToJson(result.means[i]) : "null");
+    }
+    for (int i = 0; i < 8; i++) {
+        response << ",\"stddev_" << feature_names[i] << "\":"
+                 << (result.has_stats[i] ? doubleToJson(result.stddevs[i]) : "null");
+    }
+    for (int i = 0; i < 8; i++) {
+        response << ",\"upper_threshold_" << feature_names[i] << "\":"
+                 << (result.has_stats[i] ? doubleToJson(result.upper_thresholds[i]) : "null");
+    }
+    for (int i = 0; i < 8; i++) {
+        response << ",\"lower_threshold_" << feature_names[i] << "\":"
+                 << (result.has_stats[i] ? doubleToJson(result.lower_thresholds[i]) : "null");
+    }
+    for (int i = 0; i < 8; i++) {
+        response << ",\"z_score_" << feature_names[i] << "\":"
+                 << (result.has_z_score[i] ? doubleToJson(result.z_scores[i]) : "null");
+    }
+
+    response << ",\"max_z_score\":" << doubleToJson(result.max_z_score) << ","
              << "\"k_factor\":" << doubleToJson(result.k_factor) << ","
              << "\"epsilon\":" << doubleToJson(result.epsilon) << ","
              << "\"window_size\":" << result.window_size << ","
@@ -349,15 +395,24 @@ void sendCompleted(const std::string& event_id, const std::string& processing_se
              << ",\"traffic_features\":{"
              << "\"packet_rate\":" << doubleToJson(features.packetRate()) << ","
              << "\"connection_rate\":" << doubleToJson(features.connectionRate()) << ","
-             << "\"port_diversity\":" << doubleToJson(features.portDiversity()) << "}"
-             << ",\"detection_result\":\"" << statusToString(status) << "\""
-             << ",\"baseline_packet_rate_mean\":" << doubleToJson(detector.baselinePacketRate().size() > 0 ? detector.baselinePacketRate().mean() : 0.0)
-             << ",\"baseline_connection_rate_mean\":" << doubleToJson(detector.baselineConnectionRate().size() > 0 ? detector.baselineConnectionRate().mean() : 0.0)
-             << ",\"baseline_port_diversity_mean\":" << doubleToJson(detector.baselinePortDiversity().size() > 0 ? detector.baselinePortDiversity().mean() : 0.0)
-             << ",\"threshold_packet_rate_upper\":" << doubleToJson(detector.baselinePacketRate().size() > 0 ? detector.baselinePacketRate().upperThreshold(k_factor) : 0.0)
-             << ",\"threshold_connection_rate_upper\":" << doubleToJson(detector.baselineConnectionRate().size() > 0 ? detector.baselineConnectionRate().upperThreshold(k_factor) : 0.0)
-             << ",\"threshold_port_diversity_upper\":" << doubleToJson(detector.baselinePortDiversity().size() > 0 ? detector.baselinePortDiversity().upperThreshold(k_factor) : 0.0)
-             << "}" << std::endl;
+             << "\"port_diversity\":" << doubleToJson(features.portDiversity()) << ","
+             << "\"byte_rate\":" << (features.hasFeature(3) ? doubleToJson(features.byteRate()) : "null") << ","
+             << "\"source_ip_diversity\":" << (features.hasFeature(4) ? doubleToJson(features.sourceIpDiversity()) : "null") << ","
+             << "\"repeated_connection_attempts\":" << (features.hasFeature(5) ? doubleToJson(features.repeatedConnectionAttempts()) : "null") << ","
+             << "\"avg_packet_size\":" << (features.hasFeature(6) ? doubleToJson(features.avgPacketSize()) : "null") << ","
+             << "\"protocol_distribution\":" << (features.hasFeature(7) ? doubleToJson(features.protocolDistribution()) : "null") << "}"
+             << ",\"detection_result\":\"" << statusToString(status) << "\"";
+
+    for (int i = 0; i < 8; i++) {
+        const auto& baseline = detector.baselineAt(i);
+        double mean = baseline.size() > 0 ? baseline.mean() : 0.0;
+        double upper = baseline.size() > 0 ? baseline.upperThreshold(k_factor, detector.getEpsilon()) : 0.0;
+        double lower = baseline.size() > 0 ? baseline.lowerThreshold(k_factor, detector.getEpsilon()) : 0.0;
+        response << ",\"baseline_mean_" << i << "\":" << doubleToJson(mean)
+                 << ",\"threshold_upper_" << i << "\":" << doubleToJson(upper)
+                 << ",\"threshold_lower_" << i << "\":" << doubleToJson(lower);
+    }
+    response << "}" << std::endl;
     std::cout << response.str() << std::flush;
 }
 
@@ -375,7 +430,6 @@ int main(int argc, char* argv[]) {
               << ", warmup_observations=" << cli_cfg.warmup_observations
               << ", epsilon=" << cli_cfg.epsilon << std::endl;
 
-    // Create detector with configured parameters
     AnomalyDetector detector(
         cli_cfg.k_factor,
         cli_cfg.window_size,
@@ -389,7 +443,6 @@ int main(int argc, char* argv[]) {
     while (std::getline(std::cin, line)) {
         if (line.empty()) continue;
 
-        // Extract command
         std::string cmd = extractJsonString(line, "cmd");
 
         if (cmd.empty()) {
@@ -397,7 +450,6 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        // Handle RECOVER command (must be first, before any PREPARE)
         if (cmd == "RECOVER") {
             if (recovery_completed) {
                 sendError("Recovery already completed");
@@ -418,7 +470,6 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
 
-            // Allow empty observations - start fresh without historical data
             if (observations.empty()) {
                 recovery_completed = true;
                 sendReady(0);
@@ -431,19 +482,16 @@ int main(int argc, char* argv[]) {
                 sendReady(loaded);
             } catch (const std::exception& e) {
                 sendError(std::string("Recovery failed: ") + e.what());
-                // Fail closed - engine cannot continue
                 return 1;
             }
             continue;
         }
 
-        // All other commands require recovery to be completed first
         if (!recovery_completed) {
             sendError("Recovery must be completed before processing commands. Send RECOVER first.");
             continue;
         }
 
-        // Handle CONFIGURE command (updates k_factor, window_size, warmup_observations, epsilon live)
         if (cmd == "CONFIGURE") {
             try {
                 std::string k_str = extractJsonNumber(line, "k_factor");
@@ -464,7 +512,6 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        // Extract event_id and processing_sequence
         std::string event_id = extractJsonString(line, "event_id");
         std::string processing_sequence = extractJsonString(line, "processing_sequence");
 
@@ -477,8 +524,8 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        // Validate processing_sequence is a valid non-negative integer string
-        if (!std::all_of(processing_sequence.begin(), processing_sequence.end(), ::isdigit)) {
+        if (!std::all_of(processing_sequence.begin(), processing_sequence.end(),
+                         [](unsigned char c) { return std::isdigit(c); })) {
             sendError("Invalid processing_sequence format", event_id, processing_sequence);
             continue;
         }
@@ -499,40 +546,52 @@ int main(int argc, char* argv[]) {
                 continue;
             }
 
-            // Extract features
-            std::string pr_str = extractJsonNumber(line, "packet_rate");
-            std::string cr_str = extractJsonNumber(line, "connection_rate");
-            std::string pd_str = extractJsonNumber(line, "port_diversity");
+            static const char* feature_keys[8] = {
+                "packet_rate", "connection_rate", "port_diversity", "byte_rate",
+                "source_ip_diversity", "repeated_connection_attempts", "avg_packet_size", "protocol_distribution"
+            };
 
-            double packet_rate, connection_rate, port_diversity;
+            std::array<double, 8> features_arr{};
+            std::array<bool, 8> present_arr{{false, false, false, false, false, false, false, false}};
+            bool parse_ok = true;
+
+            for (size_t i = 0; i < 8; i++) {
+                std::string tok = extractJsonNumber(line, feature_keys[i]);
+                bool isCore = (i < 3);
+                if (tok.empty() || tok == "null") {
+                    if (isCore) {
+                        sendError(std::string("Missing required feature value: ") + feature_keys[i], event_id, processing_sequence);
+                        parse_ok = false;
+                        break;
+                    }
+                    present_arr[i] = false;
+                    features_arr[i] = 0.0;
+                } else {
+                    double val = 0.0;
+                    if (!tryParseStrictDouble(tok, val) || val < 0) {
+                        sendError(std::string("Features must be finite and non-negative: ") + feature_keys[i], event_id, processing_sequence);
+                        parse_ok = false;
+                        break;
+                    }
+                    present_arr[i] = true;
+                    features_arr[i] = val;
+                }
+            }
+
+            if (!parse_ok) {
+                continue;
+            }
+
             try {
-                packet_rate = std::stod(pr_str);
-                connection_rate = std::stod(cr_str);
-                port_diversity = std::stod(pd_str);
-            } catch (...) {
-                sendError("Invalid numeric values for features", event_id, processing_sequence);
-                continue;
+                TrafficFeatures features(features_arr, present_arr);
+                PreparedResult result = detector.prepare(features, event_id, processing_sequence);
+                sendPrepared(event_id, processing_sequence, result);
+            } catch (const std::exception& e) {
+                sendError(std::string("Prepare failed: ") + e.what(), event_id, processing_sequence);
             }
-
-            // Validate features are finite and non-negative
-            if (!std::isfinite(packet_rate) || packet_rate < 0 ||
-                !std::isfinite(connection_rate) || connection_rate < 0 ||
-                !std::isfinite(port_diversity) || port_diversity < 0) {
-                sendError("Features must be finite and non-negative", event_id, processing_sequence);
-                continue;
-            }
-
-            TrafficFeatures features(packet_rate, connection_rate, port_diversity);
-
-            // Store event_id and sequence in pending, get PREPARED result
-            PreparedResult result = detector.prepare(features, event_id, processing_sequence);
-            sendPrepared(event_id, processing_sequence, result);
 
         } else if (cmd == "COMMIT") {
             try {
-                // Check if this is an idempotent retry (same event_id and sequence as already committed)
-                // Since we clear pending after commit, we need to track last committed
-                // For now, just try to commit
                 DetectionStatus status = detector.commit(event_id, processing_sequence);
                 (void)status;
                 sendCommitted(event_id, processing_sequence);

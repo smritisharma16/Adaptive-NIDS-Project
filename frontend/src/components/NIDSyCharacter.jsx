@@ -212,15 +212,15 @@ export function getRandomSpeech(state) {
 
 export function getStateBadgeClass(state) {
   const badgeClasses = {
-    idle: 'bg-success-50 text-success-700 border-success-200',
-    happy: 'bg-primary-50 text-primary-700 border-primary-200',
-    thinking: 'bg-secondary-50 text-secondary-700 border-secondary-200',
-    warning: 'bg-warning-50 text-warning-700 border-warning-200',
-    critical: 'bg-danger-600 text-white border-danger-700',
-    investigating: 'bg-secondary-50 text-secondary-700 border-secondary-200',
-    success: 'bg-primary-50 text-primary-700 border-primary-200',
-    offline: 'bg-warning-50 text-warning-700 border-warning-200',
-    testing: 'bg-danger-600 text-white border-danger-700',
+    idle: 'nidsy-badge-idle',
+    happy: 'nidsy-badge-happy',
+    thinking: 'nidsy-badge-thinking',
+    warning: 'nidsy-badge-warning',
+    critical: 'nidsy-badge-critical',
+    investigating: 'nidsy-badge-investigating',
+    success: 'nidsy-badge-success',
+    offline: 'nidsy-badge-offline',
+    testing: 'nidsy-badge-testing',
   }
   return badgeClasses[state] || badgeClasses.idle
 }

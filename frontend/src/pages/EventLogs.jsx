@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useTheme } from '../context/ThemeContext'
 import { EmptyState, ErrorMessage, AuthRequiredCard } from '../components/UI'
 import { EventRow } from '../components/Tables'
 import EventDetailDrawer from '../components/EventDetailDrawer'
@@ -8,7 +7,6 @@ import { useAuth } from '../context/AuthContext'
 import { Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export default function EventLogs() {
-  const { theme } = useTheme()
   const { isAuthenticated, openLoginModal } = useAuth()
   const [events, setEvents] = useState([])
   const [selectedEvent, setSelectedEvent] = useState(null)

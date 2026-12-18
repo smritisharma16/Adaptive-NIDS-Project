@@ -26,7 +26,9 @@ export function ThemeProvider({ children }) {
     root.classList.add(resolvedTheme)
     try {
       localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme)
-    } catch {}
+    } catch {
+      // LocalStorage may not be available in all environments
+    }
   }, [resolvedTheme])
 
   const toggleTheme = () => {

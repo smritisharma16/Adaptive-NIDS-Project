@@ -19,6 +19,25 @@
 
     /* Border colors */
     --color-border: #CBD5E1;
+
+    /* NIDSy character colors (light theme) */
+    --nidsy-surface: #ffffff;
+    --nidsy-border: #e2e8f0;
+    --nidsy-text: #334155;
+    --nidsy-primary: #0d9488;
+    --nidsy-primary-light: #14b8a6;
+    --nidsy-primary-dark: #0f766e;
+    --nidsy-critical: #ef4444;
+    --nidsy-critical-dark: #dc2626;
+    --nidsy-warning: #f59e0b;
+    --nidsy-warning-dark: #d97706;
+    --nidsy-success: #10b981;
+    --nidsy-text-muted: #94a3b8;
+    --nidsy-bg: #f8fafc;
+
+    /* Primary tint colors for highlights (light theme) */
+    --nidsy-tint-primary: #F0FDFA;
+    --nidsy-tint-danger: #FEF2F2;
   }
 
   /* Dark theme colors */
@@ -37,6 +56,25 @@
 
     /* Border colors */
     --color-border: #334155;
+
+    /* NIDSy character colors (dark theme) - deep navy/slate palette */
+    --nidsy-surface: #1e293b;
+    --nidsy-border: #334155;
+    --nidsy-text: #e2e8f0;
+    --nidsy-primary: #0f766e;
+    --nidsy-primary-light: #14b8a6;
+    --nidsy-primary-dark: #0d9488;
+    --nidsy-critical: #ef4444;
+    --nidsy-critical-dark: #dc2626;
+    --nidsy-warning: #d97706;
+    --nidsy-warning-dark: #b45f04;
+    --nidsy-success: #10b981;
+    --nidsy-text-muted: #64748b;
+    --nidsy-bg: #0f172a;
+
+    /* Primary tint colors for highlights (dark theme) */
+    --nidsy-tint-primary: rgba(15, 119, 110, 0.15);
+    --nidsy-tint-danger: rgba(239, 68, 68, 0.1);
   }
 
   * {
@@ -193,44 +231,314 @@
     @apply bg-primary-50 text-primary-700 border-l-4 border-primary-700 rounded-l-none;
   }
 
-  /* Dark theme overrides for cards */
-  html.dark .card {
-    @apply bg-surface-100 border-surface-300;
+  /* Dark theme overrides for cards and surface backgrounds */
+  html.dark .card,
+  html.dark .bg-surface-50 {
+    background-color: #1E293B;
+    border-color: #334155;
   }
 
-  html.dark .input {
-    @apply bg-surface-100 border-surface-300 text-text-primary;
+  html.dark .input,
+  html.dark .bg-surface-100 {
+    background-color: #1E293B;
+    border-color: #334155;
+    color: #F1F5F9;
   }
 
   html.dark .table th {
-    @apply bg-surface-100 border-surface-300 text-text-secondary;
+    background-color: #1E293B;
+    border-color: #334155;
+    color: #94A3B8;
   }
 
   html.dark .table td {
-    @apply border-surface-300;
+    border-color: #334155;
   }
 
-  html.dark .table tbody tr {
-    @apply hover:bg-surface-200;
+  html.dark .table tbody tr:hover {
+    background-color: #334155;
   }
 
   /* Badge surface variants for dark theme */
   html.dark .badge-muted {
-    @apply bg-surface-200 text-text-secondary border-surface-300;
+    background-color: #334155;
+    color: #94A3B8;
+    border-color: #475569;
   }
 
   /* Button surface variants for dark theme */
   html.dark .btn-secondary {
-    @apply bg-surface-100 text-text-primary hover:bg-surface-200 border-surface-300;
+    background-color: #1E293B;
+    color: #F1F5F9;
+    border-color: #334155;
+  }
+
+  html.dark .btn-secondary:hover {
+    background-color: #334155;
   }
 
   /* Sidebar dark theme styles */
   html.dark .sidebar-link {
-    @apply text-text-secondary hover:bg-surface-200 hover:text-text-primary;
+    color: #94A3B8;
+  }
+  html.dark .sidebar-link:hover {
+    background-color: #334155;
+    color: #F1F5F9;
   }
 
   html.dark .sidebar-link-active {
-    @apply bg-primary-900/40 text-primary-300 border-l-4 border-primary-300;
+    background-color: rgba(19, 78, 74, 0.4);
+    color: #5EEAD4;
+    border-left-width: 4px;
+    border-left-color: #5EEAD4;
+  }
+
+  /* Theme-aware backdrop for modals and drawers */
+  .theme-backdrop {
+    background: rgba(247, 249, 252, 0.85);
+  }
+
+  html.dark .theme-backdrop {
+    background: rgba(15, 23, 42, 0.85);
+  }
+
+  /* NIDSy highlight styles - theme-aware primary tint */
+  .nidsy-highlight-primary {
+    background-color: rgba(240, 253, 250, 0.4);
+  }
+
+  .nidsy-highlight-danger {
+    background-color: rgba(254, 226, 226, 0.4);
+  }
+
+  /* NIDSy icon badge - theme-aware primary tint with border */
+  .nidsy-icon-badge {
+    background-color: #F0FDFA;
+    border-color: #CCFBF1;
+  }
+
+  html.dark .nidsy-icon-badge {
+    background: var(--nidsy-tint-primary);
+    border-color: #334155;
+  }
+
+  /* NIDSy badge styles for character states - theme-aware */
+  .nidsy-badge-idle {
+    background-color: #F0FDF4;
+    color: #15803D;
+    border-color: #BBF7D0;
+  }
+  html.dark .nidsy-badge-idle {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #6EE7B7;
+    border-color: #15803D;
+  }
+
+  .nidsy-badge-happy {
+    background-color: #F0FDFA;
+    color: #0F766E;
+    border-color: #CCFBF1;
+  }
+  html.dark .nidsy-badge-happy {
+    background: var(--nidsy-tint-primary);
+    color: #5EEAD4;
+    border-color: #14B8A6;
+  }
+
+  .nidsy-badge-thinking {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #DBEAFE;
+  }
+  html.dark .nidsy-badge-thinking {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #93C5FD;
+    border-color: #3B82F6;
+  }
+
+  .nidsy-badge-warning {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border-color: #FDE68A;
+  }
+  html.dark .nidsy-badge-warning {
+    background-color: rgba(217, 119, 6, 0.1);
+    color: #FCD34D;
+    border-color: #D97706;
+  }
+
+  .nidsy-badge-critical {
+    background-color: #EF4444;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+  }
+  html.dark .nidsy-badge-critical {
+    background-color: #DC2626;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+  }
+
+  .nidsy-badge-investigating {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #DBEAFE;
+  }
+  html.dark .nidsy-badge-investigating {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #93C5FD;
+    border-color: #3B82F6;
+  }
+
+  .nidsy-badge-success {
+    background-color: #F0FDFA;
+    color: #0F766E;
+    border-color: #CCFBF1;
+  }
+  html.dark .nidsy-badge-success {
+    background: var(--nidsy-tint-primary);
+    color: #5EEAD4;
+    border-color: #14B8A6;
+  }
+
+  .nidsy-badge-offline {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border-color: #FDE68A;
+  }
+  html.dark .nidsy-badge-offline {
+    background-color: rgba(217, 119, 6, 0.1);
+    color: #FCD34D;
+    border-color: #D97706;
+  }
+
+  .nidsy-badge-testing {
+    background-color: #EF4444;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+  }
+  html.dark .nidsy-badge-testing {
+    background-color: #DC2626;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+  }
+
+  /* NIDSy icon badge styles for StatCard - theme-aware */
+  .nidsy-icon-primary {
+    color: #0F766E;
+    background-color: #F0FDFA;
+    border-color: #CCFBF1;
+  }
+  html.dark .nidsy-icon-primary {
+    color: #5EEAD4;
+    background: var(--nidsy-tint-primary);
+    border-color: #14B8A6;
+  }
+
+  .nidsy-icon-secondary {
+    color: #2563EB;
+    background-color: #EFF6FF;
+    border-color: #DBEAFE;
+  }
+  html.dark .nidsy-icon-secondary {
+    color: #93C5FD;
+    background-color: rgba(59, 130, 246, 0.1);
+    border-color: #3B82F6;
+  }
+
+  .nidsy-icon-warning {
+    color: #B45309;
+    background-color: #FFFBEB;
+    border-color: #FDE68A;
+  }
+  html.dark .nidsy-icon-warning {
+    color: #FCD34D;
+    background-color: rgba(217, 119, 6, 0.1);
+    border-color: #D97706;
+  }
+
+  .nidsy-icon-danger {
+    color: #DC2626;
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+  }
+  html.dark .nidsy-icon-danger {
+    color: #FCA5A5;
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #EF4444;
+  }
+
+  .nidsy-icon-success {
+    color: #15803D;
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+  }
+  html.dark .nidsy-icon-success {
+    color: #6EE7B7;
+    background-color: rgba(16, 185, 129, 0.1);
+    border-color: #22C55E;
+  }
+
+  .nidsy-icon-muted {
+    color: #475569;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+  }
+  html.dark .nidsy-icon-muted {
+    color: #94A3B8;
+    background-color: #334155;
+    border-color: #475569;
+  }
+
+  .classification-reason {
+    border-radius: 0.5rem;
+    border-left-width: 4px;
+    border-left-color: #0F766E;
+    background-color: #F0FDFA;
+    border-color: #CCFBF1;
+    padding: 0.875rem;
+  }
+
+  html.dark .classification-reason {
+    border-radius: 0.5rem;
+    border-left-width: 4px;
+    border-left-color: #2DD4BF;
+    padding: 0.875rem;
+    background: var(--nidsy-tint-primary);
+    border-color: #334155;
+  }
+
+  html.dark .nidsy-highlight-primary {
+    background: var(--nidsy-tint-primary);
+  }
+
+  html.dark .nidsy-highlight-danger {
+    background: var(--nidsy-tint-danger);
+  }
+
+  /* Comprehensive dark mode overrides for bg-surface-50 usage */
+  html.dark .bg-surface-50,
+  html.dark .bg-surface-100 {
+    background-color: var(--color-surface-100);
+  }
+
+  html.dark .border-surface-300 {
+    border-color: var(--color-border);
+  }
+
+  html.dark .border-surface-200 {
+    border-color: var(--color-surface-300);
+  }
+
+  html.dark .text-text-primary {
+    color: var(--color-text-primary);
+  }
+
+  html.dark .text-text-secondary {
+    color: var(--color-text-secondary);
+  }
+
+  html.dark .text-text-muted {
+    color: var(--color-text-muted);
   }
 }
 

@@ -94,9 +94,10 @@ function NIDSyFloatingCompanion() {
   const [showSpeech, setShowSpeech] = useState(false);
   const speechTimeoutRef = useRef(null);
   const messageCycleRef = useRef(null);
-  const lastCriticalCountRef = useRef(0);
   const audioCtxRef = useRef(null);
   const testTimeoutRef = useRef(null);
+  // Track if whistle has been played for current pendingCriticalAlert to prevent replays
+  const whistlePlayedRef = useRef(false);
 
   // Cleanup tests timeout reference on unmount
   const clearTestTimeout = useCallback(() => {
@@ -118,7 +119,6 @@ function NIDSyFloatingCompanion() {
     if (isTestingMode) return 'testing';
     if (pendingCriticalAlert) return 'critical';
     if (state.engineHealth?.status === 'offline' || state.engineHealth?.status === 'degraded') return 'offline';
-    if (state.activeCriticalCount > 0) return 'critical';
     if (state.activeWarningCount > 0) return 'warning';
     if (state.isInvestigating) return 'investigating';
     if (state.lastActionSuccess) return 'success';
@@ -168,48 +168,57 @@ function NIDSyFloatingCompanion() {
   }, [characterState, isHovered, shouldShowUrgentSpeech]);
 
   // Play whistle sound for critical alerts (but not for test mode - handled in test function)
-  useEffect(() => {
-    if (!state.soundEnabled) return;
-
-    const playWhistleSound = () => {
-      try {
-        // Reuse AudioContext if available and not closed
-        if (!audioCtxRef.current || !audioCtxRef.current.state) {
-          audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-        }
-
-        const audioCtx = audioCtxRef.current;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + 0.15);
-        oscillator.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.35);
-        oscillator.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.5);
-        oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.7);
-
-        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
-        oscillator.start(audioCtx.currentTime);
-        oscillator.stop(audioCtx.currentTime + 0.8);
-      } catch (e) {
-        console.warn('NIDSy: Could not play whistle sound', e);
+  const playWhistleSound = useCallback(() => {
+    try {
+      if (!state.soundEnabled) return false;
+      // Reuse AudioContext if available and not closed
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
       }
-    };
 
-    // Play whistle for pending critical alerts only (test mode has its own whistle)
-    if (pendingCriticalAlert && lastCriticalCountRef.current < state.activeCriticalCount) {
-      playWhistleSound();
-      lastCriticalCountRef.current = state.activeCriticalCount;
+      const audioCtx = audioCtxRef.current;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + 0.15);
+      oscillator.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.35);
+      oscillator.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.5);
+      oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.7);
+
+      gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start(audioCtx.currentTime);
+      oscillator.stop(audioCtx.currentTime + 0.8);
+      return true;
+    } catch (e) {
+      console.warn('NIDSy: Could not play whistle sound', e);
+      return false;
     }
-  }, [pendingCriticalAlert, state.activeCriticalCount, state.soundEnabled]);
+  }, [state.soundEnabled]);
+
+  // Effect for playing whistle on new critical alerts
+  // The Context handles event-ID deduplication and only sets pendingCriticalAlert for NEW alerts
+  useEffect(() => {
+    // Reset guard whenever pendingCriticalAlert becomes false, regardless of soundEnabled
+    if (!pendingCriticalAlert) {
+      whistlePlayedRef.current = false;
+      return;
+    }
+
+    // Only play sound when soundEnabled is true and whistle hasn't been played
+    if (state.soundEnabled && !whistlePlayedRef.current) {
+      whistlePlayedRef.current = true;
+      playWhistleSound();
+    }
+  }, [pendingCriticalAlert, state.soundEnabled, playWhistleSound]);
 
   // Handle critical alert dismissal (also cancels test mode if active)
   const handleDismissCritical = () => {
@@ -219,6 +228,7 @@ function NIDSyFloatingCompanion() {
     }
     dismissNotification();
     setShowSpeech(false);
+    whistlePlayedRef.current = false;
   };
 
   // Play scream sound effect for critical alerts

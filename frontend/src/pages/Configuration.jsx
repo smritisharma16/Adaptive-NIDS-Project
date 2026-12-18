@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useTheme } from '../context/ThemeContext'
 import { ErrorMessage, AuthRequiredCard } from '../components/UI'
 import { configApi } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
@@ -7,7 +6,6 @@ import { classNames } from '../lib/utils'
 import { Save, RefreshCw, AlertTriangle, Shield, Cpu } from 'lucide-react'
 
 export default function Configuration() {
-  const { theme } = useTheme()
   const { isAuthenticated, isAdmin, openLoginModal } = useAuth()
   const [config, setConfig] = useState(null)
   const [loading, setLoading] = useState(true)

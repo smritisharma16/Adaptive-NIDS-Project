@@ -28,7 +28,7 @@ export default function LoginModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center theme-backdrop p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="login-modal-title"
@@ -36,7 +36,7 @@ export default function LoginModal() {
       <div className="w-full max-w-md bg-surface-100 rounded-lg border border-surface-200 shadow-card-hover p-6">
         <div className="flex items-center justify-between pb-4 border-b border-surface-200">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-primary-50 text-primary-700">
+            <div className="p-2 rounded-lg nidsy-icon-badge text-primary-700 dark:text-primary-300">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
