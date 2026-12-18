@@ -136,7 +136,7 @@ cd ../frontend && npm install
    npm start
    ```
    Backend URL: `http://localhost:3000` (health check: `http://localhost:3000/health`).
-   On first startup, if no users exist, `User.ensureDefaultAdmin()` seeds the initial admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (dev fallback: `admin@cloudids.local` / `Admin@12345`).
+   On first startup, if no users exist, `User.ensureDefaultAdmin()` seeds the initial administrator account using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables. Configure a strong, unique password before deployment.
 3. **Start Frontend Dashboard:**
    ```bash
    cd frontend
